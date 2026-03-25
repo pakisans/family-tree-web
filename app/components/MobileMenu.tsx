@@ -46,25 +46,26 @@ export function MobileMenu({ navItems, locale, labels }: MobileMenuProps) {
 
   return (
     <>
-      {/* Hamburger button */}
       <button
         onClick={() => setIsOpen((v) => !v)}
         className="cursor-pointer md:hidden p-2 rounded-md text-muted hover:text-foreground hover:bg-background transition-colors"
         aria-label={isOpen ? 'Zatvori meni' : 'Otvori meni'}
         aria-expanded={isOpen}
       >
-        {isOpen ? <CloseIcon className="w-5 h-5" /> : <MenuIcon className="w-5 h-5" />}
+        {isOpen ? (
+          <CloseIcon className="w-5 h-5" />
+        ) : (
+          <MenuIcon className="w-5 h-5" />
+        )}
       </button>
 
-      {/* Dropdown — fixed below the 64px header so it never disrupts document flow */}
       {isOpen && (
         <>
-          {/* Backdrop */}
           <div
             className="md:hidden fixed inset-0 top-16 z-40 bg-black/10"
             onClick={() => setIsOpen(false)}
           />
-          {/* Menu panel */}
+
           <div className="md:hidden fixed top-16 left-0 right-0 z-50 border-t border-border bg-card shadow-lg">
             <nav className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-1">
               {navItems.map((item) => (
@@ -78,14 +79,19 @@ export function MobileMenu({ navItems, locale, labels }: MobileMenuProps) {
                 </Link>
               ))}
 
-              {/* Auth section — only rendered once initialized to avoid flicker */}
               {isInitialized && (
                 <>
                   {user ? (
                     <div className="border-t border-border pt-3 mt-2 flex flex-col gap-2">
                       <div className="px-3 py-1">
-                        <p className="text-xs text-muted">{labels.loggedInAs}</p>
-                        <p className="text-sm font-semibold text-foreground truncate">{user.email}</p>
+                        <p className="text-xs text-muted">
+                          {labels.loggedInAs}
+                        </p>
+                        <p className="text-sm font-semibold text-foreground truncate">
+                          {user.firstName || user.lastName
+                            ? `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim()
+                            : user.email}
+                        </p>
                       </div>
                       <NextLink
                         href="/app/dashboard"
@@ -122,7 +128,6 @@ export function MobileMenu({ navItems, locale, labels }: MobileMenuProps) {
                 </>
               )}
 
-              {/* Language switcher */}
               <div className="flex items-center gap-1 mt-3 px-1">
                 <button
                   onClick={() => switchLocale('sr')}

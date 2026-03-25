@@ -2,14 +2,15 @@
 
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { usePerson } from '@/features/persons/hooks/usePersons';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
-import { useFamily } from '@/features/families/hooks/useFamilies';
+import { useMyFamilyRole } from '@/features/collaborators/hooks/useCollaborators';
 import { canEditFamily } from '@/lib/permissions';
 import { APP_ROUTES } from '@/constants/routes';
 import { Spinner } from '@/components/ui/Spinner';
 import { Badge } from '@/components/ui/Badge';
-import { GENDER_LABELS } from '@/types/base.types';
+import { Gender } from '@/types/base.types';
 
 function formatDate(date: string | null | undefined): string | null {
   if (!date) return null;
@@ -22,10 +23,19 @@ export default function PersonDetailPage() {
   const personIdNum = Number(personId);
 
   const { user } = useCurrentUser();
-  const { data: family } = useFamily(familyId);
+  const myRole = useMyFamilyRole(familyId);
   const { data: person, isLoading } = usePerson(familyId, personIdNum);
+  const t = useTranslations('person');
+  const tMembers = useTranslations('members');
+  const tCommon = useTranslations('common');
 
-  const canEdit = canEditFamily(user, family?.userAccess ?? null);
+  const genderLabel: Record<Gender, string> = {
+    [Gender.Unknown]: t('unknown'),
+    [Gender.Male]: t('male'),
+    [Gender.Female]: t('female'),
+  };
+
+  const canEdit = canEditFamily(user, myRole);
 
   if (isLoading)
     return (
@@ -37,7 +47,6 @@ export default function PersonDetailPage() {
 
   return (
     <div className="max-w-3xl space-y-6">
-      {/* Header */}
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-4">
           <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-lg shrink-0">
@@ -49,8 +58,10 @@ export default function PersonDetailPage() {
               {person.firstName} {person.lastName}
             </h2>
             <div className="flex items-center gap-2 mt-1">
-              <Badge variant="muted">{GENDER_LABELS[person.gender]}</Badge>
-              {!person.isPublic && <Badge variant="warning">Privatno</Badge>}
+              <Badge variant="muted">{genderLabel[person.gender]}</Badge>
+              {!person.isPublic && (
+                <Badge variant="warning">{tMembers('private')}</Badge>
+              )}
             </div>
           </div>
         </div>
@@ -59,21 +70,20 @@ export default function PersonDetailPage() {
             href={APP_ROUTES.familyMemberEdit(id, personId)}
             className="px-4 py-2 text-sm font-semibold border-2 border-primary text-primary rounded-full hover:bg-primary hover:text-white transition-all duration-200"
           >
-            Izmeni
+            {tCommon('edit')}
           </Link>
         )}
       </div>
 
-      {/* Vitals */}
       <div className="bg-card rounded-2xl border border-border p-6">
         <h3 className="font-display font-bold text-foreground mb-4">
-          Lični podaci
+          {tMembers('personalData')}
         </h3>
         <dl className="grid grid-cols-2 gap-4">
           {person.birthDate && (
             <div>
               <dt className="text-xs font-semibold text-muted uppercase tracking-wider mb-1">
-                Rođen
+                {t('born')}
               </dt>
               <dd className="text-sm text-foreground">
                 {formatDate(person.birthDate)}
@@ -83,7 +93,7 @@ export default function PersonDetailPage() {
           {person.birthPlace && (
             <div>
               <dt className="text-xs font-semibold text-muted uppercase tracking-wider mb-1">
-                Mesto rođenja
+                {t('birthPlace')}
               </dt>
               <dd className="text-sm text-foreground">{person.birthPlace}</dd>
             </div>
@@ -91,7 +101,7 @@ export default function PersonDetailPage() {
           {person.deathDate && (
             <div>
               <dt className="text-xs font-semibold text-muted uppercase tracking-wider mb-1">
-                Preminuo
+                {t('died')}
               </dt>
               <dd className="text-sm text-foreground">
                 {formatDate(person.deathDate)}
@@ -101,7 +111,7 @@ export default function PersonDetailPage() {
           {person.deathPlace && (
             <div>
               <dt className="text-xs font-semibold text-muted uppercase tracking-wider mb-1">
-                Mesto smrti
+                {t('deathPlace')}
               </dt>
               <dd className="text-sm text-foreground">{person.deathPlace}</dd>
             </div>
@@ -109,11 +119,10 @@ export default function PersonDetailPage() {
         </dl>
       </div>
 
-      {/* Biography */}
       {person.biography && (
         <div className="bg-card rounded-2xl border border-border p-6">
           <h3 className="font-display font-bold text-foreground mb-3">
-            Biografija
+            {t('biography')}
           </h3>
           <p className="text-sm text-muted leading-relaxed whitespace-pre-wrap">
             {person.biography}

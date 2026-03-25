@@ -3,6 +3,9 @@ import { toast } from 'sonner';
 import { familiesApi } from '@/lib/api/families.api';
 import { queryKeys } from '@/lib/api/queryKeys';
 import { getErrorMessage } from '@/lib/errors/messages';
+import { isSuperAdmin } from '@/lib/permissions';
+import { FamilyAccessRole } from '@/types/base.types';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
 import type { Id } from '@/types/base.types';
 import type { InviteUserToFamilyRequestDto } from '@/types/family.types';
 
@@ -12,6 +15,17 @@ export function useCollaborators(familyId: Id) {
     queryFn: () => familiesApi.getCollaborators(familyId),
     enabled: !!familyId,
   });
+}
+
+export function useMyFamilyRole(familyId: Id): FamilyAccessRole | null {
+  const { user } = useCurrentUser();
+  const { data: collaborators } = useCollaborators(familyId);
+
+  if (user && isSuperAdmin(user)) return FamilyAccessRole.Owner;
+  if (!user || !collaborators) return null;
+
+  const myCollab = collaborators.find((c) => c.userId === user.userId);
+  return myCollab?.accessRole ?? null;
 }
 
 export function useInviteCollaborator(familyId: Id) {
@@ -30,7 +44,7 @@ export function useInviteCollaborator(familyId: Id) {
 export function useRemoveCollaborator(familyId: Id) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (userId: Id) => familiesApi.removeCollaborator(familyId, userId),
+    mutationFn: (collaboratorId: Id) => familiesApi.removeCollaborator(familyId, collaboratorId),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: queryKeys.families.collaborators(familyId) });
     },

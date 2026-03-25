@@ -2,14 +2,9 @@ import NextLink from 'next/link';
 import { TreeLogoIcon } from '@/components/icons';
 import { BackButton } from '@/components/ui/BackButton';
 
-/**
- * 404 for the authenticated /app/* area.
- * Rendered inside AppLayout so the sidebar is visible.
- */
 export default function AppNotFound() {
   return (
     <div className="flex flex-col items-center justify-center min-h-[50vh] text-center px-4 py-16">
-      {/* Logo */}
       <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mb-6">
         <TreeLogoIcon className="w-7 h-7 text-primary" />
       </div>

@@ -1,19 +1,18 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme {
-  --color-background: #F8F4EE;
-  --color-foreground: #1C1C1C;
-  --color-primary: #2D4739;
-  --color-primary-dark: #1A2E28;
-  --color-primary-light: #3D6B5A;
-  --color-gold: #B8965A;
-  --color-gold-light: #D4B07A;
-  --color-rose: #7C2D44;
-  --color-muted: #716A62;
-  --color-border: #E5DDD4;
-  --color-card: #FFFFFF;
+  --color-background: #f8f4ee;
+  --color-foreground: #1c1c1c;
+  --color-primary: #2d4739;
+  --color-primary-dark: #1a2e28;
+  --color-primary-light: #3d6b5a;
+  --color-gold: #b8965a;
+  --color-gold-light: #d4b07a;
+  --color-rose: #7c2d44;
+  --color-muted: #716a62;
+  --color-border: #e5ddd4;
+  --color-card: #ffffff;
 
-  /* 1920px breakpoint for 4K / large monitors */
   --breakpoint-3xl: 1920px;
 }
 
@@ -29,3 +28,14 @@
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
+
+@keyframes overlayIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.95) translateY(12px); }
+  to   { opacity: 1; transform: scale(1)    translateY(0);    }
+}
+.animate-overlay-in { animation: overlayIn 220ms ease-out forwards; }
+.animate-modal-in   { animation: modalIn   280ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }

@@ -3,6 +3,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { loginSchema, type LoginFormValues } from '../schemas/login.schema';
 import { useLogin } from '../hooks/useLogin';
 import { Input } from '@/components/ui/Input';
@@ -12,6 +13,7 @@ import { getErrorMessage } from '@/lib/errors/messages';
 
 export function LoginForm() {
   const { mutate: login, isPending, error } = useLogin();
+  const t = useTranslations('auth');
 
   const {
     register,
@@ -23,11 +25,10 @@ export function LoginForm() {
 
   const onSubmit = (data: LoginFormValues) => login(data);
 
-  const serverError = error ? getErrorMessage(error, 'Greška pri prijavljivanju.') : null;
+  const serverError = error ? getErrorMessage(error) : null;
 
   return (
     <Card className="w-full max-w-md" padding="lg">
-      {/* Logo */}
       <div className="flex items-center gap-2.5 mb-8">
         <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center shrink-0">
           <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5">
@@ -51,19 +52,19 @@ export function LoginForm() {
             Rodoslov
           </p>
           <p className="text-[10px] text-muted tracking-widest uppercase">
-            Porodično Stablo
+            {t('familyTree')}
           </p>
         </div>
       </div>
 
       <h1 className="font-display text-2xl font-bold text-foreground mb-1">
-        Dobrodošli nazad
+        {t('loginTitle')}
       </h1>
-      <p className="text-sm text-muted mb-6">Prijavite se na vaš nalog</p>
+      <p className="text-sm text-muted mb-6">{t('loginSubtitle')}</p>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <Input
-          label="Email adresa"
+          label={t('email')}
           type="email"
           autoComplete="email"
           placeholder="ime@primer.com"
@@ -71,7 +72,7 @@ export function LoginForm() {
           {...register('email')}
         />
         <Input
-          label="Lozinka"
+          label={t('password')}
           type="password"
           autoComplete="current-password"
           placeholder="••••••••"
@@ -80,25 +81,30 @@ export function LoginForm() {
         />
 
         <Button type="submit" className="w-full" loading={isPending}>
-          Prijavi se
+          {t('loginButton')}
         </Button>
       </form>
 
       <p className="mt-5 text-center text-sm text-muted">
-        Nemate nalog?{' '}
+        {t('noAccount')}{' '}
         <Link
           href="/app/register"
           className="font-semibold text-primary hover:underline"
         >
-          Registrujte se
+          {t('registerLink')}
         </Link>
       </p>
 
-      {serverError && (
-        <div className="mt-4 px-4 py-3 bg-rose/8 border border-rose/20 rounded-xl text-sm text-rose">
-          {serverError}
-        </div>
-      )}
+      <div
+        className={`px-4 py-3 rounded-xl text-sm ${
+          serverError
+            ? 'bg-rose/8 border border-rose/20 text-rose'
+            : 'invisible min-h-[44px]'
+        }`}
+        aria-live="polite"
+      >
+        {serverError}
+      </div>
     </Card>
   );
 }

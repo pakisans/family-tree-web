@@ -1,12 +1,3 @@
-/**
- * JSON-LD structured data builders.
- * Used in public RSC pages via <script type="application/ld+json">.
- *
- * URL rules match routing.ts:
- * - Serbian (default, no prefix): /porodice, /porodice/[slug]/osoba/[id]
- * - English: /en/families, /en/families/[slug]/person/[id]
- */
-
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://rodoslov.rs';
 
 function buildUrl(path: string, locale: string): string {
@@ -69,7 +60,8 @@ export function buildFamilyJsonLd(
   },
   locale = 'sr',
 ) {
-  const path = locale === 'sr' ? `/porodice/${family.slug}` : `/families/${family.slug}`;
+  const path =
+    locale === 'sr' ? `/porodice/${family.slug}` : `/families/${family.slug}`;
   return {
     '@context': 'https://schema.org',
     '@type': 'FamilyRelationship',
@@ -111,7 +103,6 @@ export function buildPersonJsonLd(
   };
 }
 
-/** Renders JSON-LD as a <script> tag string — use dangerouslySetInnerHTML in RSC. */
 export function jsonLdScript(data: object): string {
   return JSON.stringify(data);
 }

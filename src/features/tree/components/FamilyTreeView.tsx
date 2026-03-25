@@ -1,29 +1,31 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import {
   ReactFlow,
   MiniMap,
   Controls,
   Background,
-  BackgroundVariant,
   useNodesState,
   useEdgesState,
+  useReactFlow,
   type NodeMouseHandler,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
+import { toPng } from 'html-to-image';
 import { useQuery } from '@tanstack/react-query';
+import { useFamilyGraph } from '../hooks/useFamilyGraph';
 import { useTreeGraph } from '../hooks/useTreeGraph';
 import { PersonNode } from './PersonNode';
 import { UnionNode } from './UnionNode';
 import { UnionEdge } from './UnionEdge';
 import { TreeControlsPanel } from './TreeControlsPanel';
+import { TreeStylePanel, patternToVariant } from './TreeStylePanel';
 import { Spinner } from '@/components/ui/Spinner';
-import { DEFAULT_TREE_CONTROLS } from '@/types/tree.types';
+import { DEFAULT_TREE_CONTROLS, DEFAULT_TREE_STYLE, TREE_THEMES } from '@/types/tree.types';
 import { personsApi } from '@/lib/api/persons.api';
-import { publicApi } from '@/lib/api/public.api';
 import { queryKeys } from '@/lib/api/queryKeys';
-import type { TreeControls, PersonNodeData } from '@/types/tree.types';
+import type { TreeControls, TreeStyle, PersonNodeData } from '@/types/tree.types';
 import type { AppNode, AppEdge } from '../utils/graphMapper';
 
 const NODE_TYPES = {
@@ -36,66 +38,67 @@ const EDGE_TYPES = {
 };
 
 interface FamilyTreeViewProps {
-  /** Family ID — used for authenticated member fetching */
   familyId?: number | string;
-  /** Family slug — used for public member fetching and public graph API */
   familySlug?: string;
-  rootPersonId?: number | string;
-  /** When true, hides editing controls — used on public pages */
   isPublic?: boolean;
-  /** Called when a person node is clicked */
   onPersonClick?: (personId: string) => void;
+}
+
+function FitViewRegistrar({ onRegister }: { onRegister: (fn: () => void) => void }) {
+  const { fitView } = useReactFlow();
+  const stableFitView = useCallback(() => fitView({ padding: 0.2, duration: 0 }), [fitView]);
+  useEffect(() => { onRegister(stableFitView); }, [stableFitView, onRegister]);
+  return null;
 }
 
 export function FamilyTreeView({
   familyId,
   familySlug,
-  rootPersonId: rootPersonIdProp,
   isPublic = false,
   onPersonClick,
 }: FamilyTreeViewProps) {
   const [controls, setControls] = useState<TreeControls>(DEFAULT_TREE_CONTROLS);
+  const [treeStyle, setTreeStyle] = useState<TreeStyle>(DEFAULT_TREE_STYLE);
   const [nodes, setNodes, onNodesChange] = useNodesState<AppNode>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<AppEdge>([]);
+  const flowWrapperRef = useRef<HTMLDivElement>(null);
+  const fitViewFnRef = useRef<(() => void) | null>(null);
+  const registerFitView = useCallback((fn: () => void) => { fitViewFnRef.current = fn; }, []);
+
+  const [isFullTree, setIsFullTree] = useState(isPublic);
 
   const numericFamilyId = familyId !== undefined ? Number(familyId) : 0;
-  const numericRootFromProp = rootPersonIdProp !== undefined ? Number(rootPersonIdProp) : undefined;
 
-  // Public mode: fetch members via publicApi
-  const { data: publicMembersData } = useQuery({
-    queryKey: ['public', 'members', familySlug],
-    queryFn: () => publicApi.getMembers(familySlug!, { perPage: 100 }),
-    enabled: isPublic && !!familySlug && !numericRootFromProp,
-    staleTime: 5 * 60 * 1000,
-  });
-
-  // Authenticated mode: fetch members via personsApi
-  const { data: authMembersData } = useQuery({
+  const { data: membersData } = useQuery({
     queryKey: queryKeys.families.members(numericFamilyId),
-    queryFn: () => personsApi.getByFamily(numericFamilyId, { perPage: 100 }),
-    enabled: !isPublic && !!familyId && !numericRootFromProp,
+    queryFn: () => personsApi.getByFamily(numericFamilyId, { perPage: 200 }),
+    enabled: !isPublic && !!familyId,
     staleTime: 5 * 60 * 1000,
   });
 
-  const members = (isPublic ? publicMembersData?.items : authMembersData?.items) ?? [];
+  const members = membersData?.items ?? [];
 
-  // Local root person state — uses prop if given, else first member
-  const [rootPersonId, setRootPersonId] = useState<number | undefined>(numericRootFromProp);
+  const [rootPersonId, setRootPersonId] = useState<number | undefined>(undefined);
 
   useEffect(() => {
-    if (numericRootFromProp !== undefined) {
-      setRootPersonId(numericRootFromProp);
-    } else if (members.length > 0 && rootPersonId === undefined) {
+    if (rootPersonId === undefined && members.length > 0) {
       setRootPersonId(members[0].id);
     }
-  }, [numericRootFromProp, members, rootPersonId]);
+  }, [members, rootPersonId]);
 
-  const { data: layout, isLoading, isError } = useTreeGraph({
+  const fullGraph = useFamilyGraph({
+    familyId: !isPublic ? numericFamilyId : undefined,
+    publicSlug: isPublic ? familySlug : undefined,
+    enabled: isFullTree,
+  });
+
+  const personGraph = useTreeGraph({
     personId: rootPersonId,
     controls,
-    enabled: !!rootPersonId,
-    publicSlug: isPublic ? familySlug : undefined,
+    enabled: !isFullTree && !!rootPersonId,
   });
+
+  const { data: layout, isLoading, isError } = isFullTree ? fullGraph : personGraph;
 
   useEffect(() => {
     if (layout) {
@@ -113,10 +116,54 @@ export function FamilyTreeView({
     [onPersonClick],
   );
 
-  // Show spinner while waiting for initial root person resolution
-  const isResolving = !rootPersonId && members.length === 0;
+  const activeTheme = TREE_THEMES.find((t) => t.id === treeStyle.themeId) ?? TREE_THEMES[0];
+  const bgVariant = patternToVariant(treeStyle.pattern);
 
-  if (isResolving || isLoading) {
+  async function captureFlowPng(): Promise<string> {
+    const el = flowWrapperRef.current?.querySelector<HTMLElement>('.react-flow');
+    if (!el) throw new Error('Flow element not found');
+    fitViewFnRef.current?.();
+    await new Promise((r) => setTimeout(r, 300));
+    return toPng(el, {
+      pixelRatio: 2,
+      backgroundColor: activeTheme.bg,
+      filter: (node) =>
+        !(node instanceof Element && node.classList.contains('react-flow__panel')),
+    });
+  }
+
+  async function handleExportPng() {
+    const dataUrl = await captureFlowPng();
+    const a = document.createElement('a');
+    a.download = 'rodoslov-stablo.png';
+    a.href = dataUrl;
+    a.click();
+  }
+
+  async function handleExportPdf() {
+    const dataUrl = await captureFlowPng();
+    const win = window.open('', '_blank');
+    if (!win) return;
+    win.document.write(`<!DOCTYPE html>
+<html>
+<head>
+  <title>Rodoslov — Porodično stablo</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: ${activeTheme.bg}; display: flex; justify-content: center; align-items: flex-start; }
+    img { max-width: 100%; height: auto; display: block; }
+    @media print { body { margin: 0; } img { width: 100%; page-break-inside: avoid; } }
+  </style>
+</head>
+<body><img src="${dataUrl}" /></body>
+</html>`);
+    win.document.close();
+    setTimeout(() => { win.focus(); win.print(); }, 600);
+  }
+
+  const isPending = isLoading || (!isFullTree && !rootPersonId && !isPublic && members.length === 0);
+
+  if (isPending) {
     return (
       <div className="h-full flex items-center justify-center">
         <Spinner size="lg" />
@@ -124,7 +171,7 @@ export function FamilyTreeView({
     );
   }
 
-  if (!rootPersonId) {
+  if (!isFullTree && !rootPersonId) {
     return (
       <div className="h-full flex items-center justify-center">
         <p className="text-muted text-sm">Porodica nema članova. Dodajte prvog člana da biste videli stablo.</p>
@@ -141,7 +188,7 @@ export function FamilyTreeView({
   }
 
   return (
-    <div className="relative h-full w-full">
+    <div ref={flowWrapperRef} className="relative h-full w-full" style={{ background: activeTheme.bg }}>
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -157,12 +204,14 @@ export function FamilyTreeView({
         proOptions={{ hideAttribution: true }}
         colorMode="light"
       >
-        <Background
-          variant={BackgroundVariant.Dots}
-          gap={20}
-          size={1}
-          color="#E5DDD4"
-        />
+        {bgVariant !== null && (
+          <Background
+            variant={bgVariant}
+            gap={20}
+            size={1}
+            color={activeTheme.patternColor}
+          />
+        )}
         <Controls showInteractive={!isPublic} />
         <MiniMap
           nodeStrokeColor="#2D4739"
@@ -170,15 +219,29 @@ export function FamilyTreeView({
           maskColor="rgba(248, 244, 238, 0.7)"
           className="rounded-xl! border! border-border! shadow-md!"
         />
+        <FitViewRegistrar onRegister={registerFitView} />
       </ReactFlow>
 
-      <TreeControlsPanel
-        controls={controls}
-        onChange={setControls}
-        members={!isPublic && members.length > 0 ? members : undefined}
-        rootPersonId={rootPersonId}
-        onRootPersonChange={!isPublic ? setRootPersonId : undefined}
-      />
+      {!isPublic && (
+        <TreeStylePanel
+          style={treeStyle}
+          onChange={setTreeStyle}
+          onExportPng={handleExportPng}
+          onExportPdf={handleExportPdf}
+        />
+      )}
+
+      {!isPublic && (
+        <TreeControlsPanel
+          controls={controls}
+          onChange={setControls}
+          members={members.length > 0 ? members : undefined}
+          rootPersonId={rootPersonId}
+          onRootPersonChange={setRootPersonId}
+          isFullTree={isFullTree}
+          onToggleFullTree={() => setIsFullTree((v) => !v)}
+        />
+      )}
     </div>
   );
 }

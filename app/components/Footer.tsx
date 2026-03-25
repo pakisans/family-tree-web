@@ -37,22 +37,20 @@ export default async function Footer() {
 
   return (
     <footer className="bg-primary-dark text-white">
-      <div className="max-w-7xl 2xl:max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 2xl:px-12 pt-16 pb-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 mb-12">
-          {/* Brand */}
+      <div className="max-w-7xl 2xl:max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 2xl:px-12 pt-12 sm:pt-16 pb-8 sm:pb-10">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-10 mb-10 sm:mb-12">
           <div className="lg:col-span-2">
-            <Link href="/" className="flex items-center gap-2.5 mb-5">
+            <Link href="/" className="inline-flex items-center gap-2.5 mb-5">
               <div className="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center shrink-0">
                 <TreeLogoIcon className="w-5 h-5" />
               </div>
-              <div className="flex flex-col leading-none">
-                <span className="font-display font-bold text-lg text-white tracking-tight">Rodoslov</span>
-                <span className="text-[10px] text-white/50 tracking-widest uppercase font-medium">
-                  Porodično Stablo
-                </span>
-              </div>
+              <span className="font-display font-bold text-lg text-white tracking-tight">
+                Rodoslov
+              </span>
             </Link>
-            <p className="text-sm text-white/60 leading-relaxed max-w-xs mb-6">{t('tagline')}</p>
+            <p className="text-sm text-white/60 leading-relaxed max-w-xs mb-6">
+              {t('tagline')}
+            </p>
             <Link
               href="/donate"
               className="inline-flex items-center gap-2 px-5 py-2.5 bg-gold text-white text-sm font-semibold rounded-full hover:bg-gold-light transition-colors"
@@ -62,30 +60,34 @@ export default async function Footer() {
             </Link>
           </div>
 
-          {/* Link groups */}
-          {footerLinks.map((group) => (
-            <div key={group.title}>
-              <h4 className="font-display font-semibold text-white text-sm mb-4 tracking-wide">
-                {group.title}
-              </h4>
-              <ul className="space-y-3">
-                {group.items.map((link) => (
-                  <li key={`${link.href}-${link.label}`}>
-                    <Link href={link.href} className="text-sm text-white/55 hover:text-white transition-colors">
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-8 lg:contents">
+            {footerLinks.map((group) => (
+              <div key={group.title}>
+                <h4 className="font-display font-semibold text-white text-sm mb-4 tracking-wide">
+                  {group.title}
+                </h4>
+                <ul className="space-y-3">
+                  {group.items.map((link) => (
+                    <li key={`${link.href}-${link.label}`}>
+                      <Link
+                        href={link.href}
+                        className="text-sm text-white/55 hover:text-white transition-colors"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </div>
 
-        <div className="border-t border-white/10 pt-8 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-xs text-white/35">
+        <div className="border-t border-white/10 pt-6 sm:pt-8 flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-3">
+          <p className="text-xs text-white/35 text-center sm:text-left">
             © {currentYear} Rodoslov. {t('copyright')}
           </p>
-          <p className="text-xs text-white/35">{t('madeWith')}</p>
+          <p className="text-xs text-white/35">{t('madeBy')}</p>
         </div>
       </div>
     </footer>

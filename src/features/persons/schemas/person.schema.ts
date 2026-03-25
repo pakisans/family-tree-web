@@ -11,7 +11,6 @@ const dateOrEmpty = z
 export const personSchema = z.object({
   firstName: z.string().min(1, 'Ime je obavezno').max(100),
   lastName: z.string().max(100).optional(),
-  // HTML <select> submits strings — coerce to number then validate as Gender enum
   gender: z.preprocess((v) => Number(v), z.nativeEnum(Gender)),
   birthDate: dateOrEmpty,
   deathDate: dateOrEmpty,

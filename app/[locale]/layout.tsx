@@ -1,15 +1,3 @@
-/**
- * Locale layout — wraps all public (/[locale]/*) pages.
- *
- * Responsibilities:
- * - Validates the locale parameter
- * - Loads messages for the requested locale
- * - Provides NextIntlClientProvider to all child components
- * - Wraps content with shared Header + Footer (PublicLayout)
- *
- * Note: <html> and <body> tags live in app/layout.tsx (root layout).
- */
-
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import { notFound } from 'next/navigation';

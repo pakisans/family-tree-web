@@ -1,17 +1,14 @@
-/**
- * Session bootstrap endpoint.
- *
- * Called once on app mount by AuthProvider.
- * Reads the httpOnly refresh token cookie, calls the backend refresh,
- * and returns { accessToken, user } — same shape as login.
- *
- * Returns 401 if no valid refresh token exists.
- */
-
 import { NextRequest, NextResponse } from 'next/server';
 import type { BackendAuthResponseDto } from '@/types/auth.types';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
+
+const COOKIE_OPTS = {
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'strict' as const,
+  path: '/',
+  maxAge: 60 * 60 * 24 * 30,
+};
 
 export async function GET(req: NextRequest) {
   const refreshToken = req.cookies.get('rt')?.value;
@@ -33,31 +30,21 @@ export async function GET(req: NextRequest) {
 
   if (!backendRes.ok) {
     const response = NextResponse.json({ message: 'Session expired' }, { status: 401 });
-    response.cookies.set('rt', '', {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-      path: '/',
-      maxAge: 0,
-    });
+    response.cookies.set('rt', '', { httpOnly: true, secure: COOKIE_OPTS.secure, sameSite: COOKIE_OPTS.sameSite, path: '/', maxAge: 0 });
+    response.cookies.set('_ui', '', { ...COOKIE_OPTS, maxAge: 0 });
     return response;
   }
 
-  const data = await backendRes.json() as BackendAuthResponseDto;
+  const data = (await backendRes.json()) as BackendAuthResponseDto;
+  const { accessToken, refreshToken: newRt, userId, email, firstName, lastName, roles } = data;
 
   const response = NextResponse.json(
-    { accessToken: data.accessToken, user: { userId: data.userId, email: data.email, roles: data.roles } },
-    { status: 200 }
+    { accessToken, user: { userId, email, firstName, lastName, roles } },
+    { status: 200 },
   );
 
-  // Rotate the refresh token
-  response.cookies.set('rt', data.refreshToken, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
-    path: '/',
-    maxAge: 60 * 60 * 24 * 30,
-  });
+  response.cookies.set('rt', newRt, { httpOnly: true, ...COOKIE_OPTS });
+  response.cookies.set('_ui', JSON.stringify({ firstName, lastName, email }), COOKIE_OPTS);
 
   return response;
 }

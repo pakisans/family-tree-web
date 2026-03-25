@@ -15,7 +15,7 @@ const WEEKDAYS = ['Po', 'Ut', 'Sr', 'Če', 'Pe', 'Su', 'Ne'];
 
 type View = 'days' | 'months' | 'years';
 
-const YEAR_RANGE = 12; // years shown per page
+const YEAR_RANGE = 12;
 
 function toDisplay(iso: string): string {
   if (!iso) return '';
@@ -69,7 +69,6 @@ export function DatePicker({
 
   const [viewYear, setViewYear] = useState(parsed?.getFullYear() ?? today.getFullYear());
   const [viewMonth, setViewMonth] = useState(parsed?.getMonth() ?? today.getMonth());
-  // For year grid paging: start of currently visible year block
   const [yearPageStart, setYearPageStart] = useState(
     Math.floor((parsed?.getFullYear() ?? today.getFullYear()) / YEAR_RANGE) * YEAR_RANGE
   );
@@ -84,7 +83,6 @@ export function DatePicker({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
 
-  // Reset to day view when closing
   useEffect(() => {
     if (!open) setView('days');
   }, [open]);
@@ -110,7 +108,6 @@ export function DatePicker({
     return () => document.removeEventListener('keydown', h);
   }, [open, onBlur]);
 
-  // ── Day view ──────────────────────────────────────────────
   function prevMonth() {
     if (viewMonth === 0) { setViewMonth(11); setViewYear((y) => y - 1); }
     else setViewMonth((m) => m - 1);
@@ -126,27 +123,23 @@ export function DatePicker({
     onBlur?.();
   }
 
-  // ── Month view ────────────────────────────────────────────
   function selectMonth(m: number) {
     setViewMonth(m);
     setView('days');
   }
 
-  // ── Year view ─────────────────────────────────────────────
   function selectYear(y: number) {
     setViewYear(y);
     setYearPageStart(Math.floor(y / YEAR_RANGE) * YEAR_RANGE);
     setView('months');
   }
 
-  // ── Clear ─────────────────────────────────────────────────
   function clear(e: React.MouseEvent) {
     e.stopPropagation();
     onChange?.('');
     onBlur?.();
   }
 
-  // ── Day grid data ─────────────────────────────────────────
   const daysInMonth = getDaysInMonth(viewYear, viewMonth);
   const offset = firstWeekday(viewYear, viewMonth);
   const cells: (number | null)[] = [
@@ -159,7 +152,6 @@ export function DatePicker({
   const isSelMonth = !!parsed && parsed.getFullYear() === viewYear && parsed.getMonth() === viewMonth;
   const isTodayMonth = today.getFullYear() === viewYear && today.getMonth() === viewMonth;
 
-  // ── Year grid data ────────────────────────────────────────
   const years = Array.from({ length: YEAR_RANGE }, (_, i) => yearPageStart + i);
 
   return (
@@ -170,7 +162,6 @@ export function DatePicker({
         </label>
       )}
       <div className="relative">
-        {/* Trigger */}
         <button
           id={uid}
           type="button"
@@ -220,7 +211,6 @@ export function DatePicker({
         {open && (
           <div className="absolute z-50 mt-1.5 bg-card border border-border rounded-2xl shadow-xl overflow-hidden" style={{ width: '17rem' }}>
 
-            {/* ── DAY VIEW ───────────────────────────────────── */}
             {view === 'days' && (
               <>
                 <div className="flex items-center justify-between px-3 py-2.5 border-b border-border">
@@ -299,7 +289,6 @@ export function DatePicker({
               </>
             )}
 
-            {/* ── MONTH VIEW ─────────────────────────────────── */}
             {view === 'months' && (
               <>
                 <div className="flex items-center justify-between px-3 py-2.5 border-b border-border">
@@ -358,7 +347,6 @@ export function DatePicker({
               </>
             )}
 
-            {/* ── YEAR VIEW ──────────────────────────────────── */}
             {view === 'years' && (
               <>
                 <div className="flex items-center justify-between px-3 py-2.5 border-b border-border">

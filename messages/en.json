@@ -71,7 +71,8 @@
     "tree": "Family tree",
     "about": "About",
     "privateNotice": "This family is private.",
-    "treeNotAvailable": "Tree is not publicly available."
+    "treeNotAvailable": "Tree is not publicly available.",
+    "familyLabel": "Family"
   },
   "person": {
     "born": "Born",
@@ -85,7 +86,14 @@
     "male": "Male",
     "female": "Female",
     "other": "Other",
-    "unknown": "Unknown"
+    "unknown": "Unknown",
+    "gender": "Gender",
+    "birthDate": "Date of birth",
+    "deathDate": "Date of death",
+    "biographyPlaceholder": "Short biography...",
+    "publicVisible": "Publicly visible in the family tree",
+    "personalData": "Personal data",
+    "saveChanges": "Save changes"
   },
   "tree": {
     "title": "Family tree",
@@ -117,7 +125,10 @@
     "registerLink": "Sign up",
     "loginButton": "Log in",
     "registerButton": "Register for free",
-    "logout": "Log out"
+    "logout": "Log out",
+    "familyTree": "Family Tree",
+    "passwordPlaceholder": "Min. 8 characters",
+    "passwordHint": "Minimum 8 characters, one uppercase letter and one number"
   },
   "errors": {
     "required": "This field is required",
@@ -232,7 +243,8 @@
       "terms": "Terms of use"
     },
     "copyright": "All rights reserved.",
-    "madeWith": "Made with love for family history worldwide"
+    "madeWith": "Made with love for family history worldwide",
+    "madeBy": "Made by Nemanja Nakomčić"
   },
   "donate": {
     "pageTitle": "Support the project",
@@ -278,7 +290,19 @@
     "faq4Q": "Can I get a donation receipt?",
     "faq4A": "PayPal automatically sends an email confirmation. If you need additional documentation, feel free to write to us at support@rodoslov.rs.",
     "thankYouTitle": "Thank you to all donors",
-    "thankYouText": "Your support means Rodoslov can stay free, open and accessible to everyone who wants to preserve the stories of their ancestors. Every name, every date, every story — all of this exists thanks to you."
+    "thankYouText": "Your support means Rodoslov can stay free, open and accessible to everyone who wants to preserve the stories of their ancestors. Every name, every date, every story — all of this exists thanks to you.",
+    "ipsFormTitle": "Support the project 💛",
+    "ipsFormSubtitle": "Direct payment via IPS QR code — no fees, no middlemen.",
+    "ipsCtaLabel": "Generate QR code",
+    "ipsCustomPlaceholder": "Enter amount",
+    "ipsBadge1": "No fees",
+    "ipsBadge2": "Instant payment",
+    "ipsBadge3": "NBS standard",
+    "ipsModalTitle": "Thank you! 💛",
+    "ipsModalInstruction": "Scan the QR code in your mobile banking app",
+    "ipsModalCopyAccount": "Copy account number",
+    "ipsModalCopied": "Copied!",
+    "ipsModalTrustText": "No fees · Directly to account"
   },
   "guide": {
     "pageTitle": "How to use the system",
@@ -347,5 +371,132 @@
     "ctaSubtitle": "Create an account, set up your first family and start building the tree. Completely free.",
     "ctaRegister": "Sign up for free",
     "ctaExplore": "Explore public families"
+  },
+  "dashboard": {
+    "welcome": "Welcome, {name}",
+    "subtitle": "Overview of your family trees and activity.",
+    "myFamilies": "My families",
+    "newFamily": "New family",
+    "noFamilies": "No families yet",
+    "noFamiliesDesc": "Create your first family and start building the tree.",
+    "createFirst": "Create first family"
+  },
+  "appFamilies": {
+    "title": "My families",
+    "subtitle": "Manage family trees",
+    "newFamily": "New family",
+    "noFamilies": "No families",
+    "noFamiliesDesc": "Create your first family.",
+    "create": "Create family",
+    "newTitle": "New family",
+    "newDesc": "Create a new family tree"
+  },
+  "members": {
+    "addMember": "Add member",
+    "noMembers": "No members.",
+    "addFirst": "Add the first member.",
+    "newTitle": "New member",
+    "newDesc": "Add a new member to the family tree",
+    "editTitle": "Edit: {name}",
+    "private": "Private",
+    "personalData": "Personal data"
+  },
+  "familyForm": {
+    "nameLabel": "Family name",
+    "namePlaceholder": "e.g. Smith Family",
+    "slugLabel": "Slug (URL identifier)",
+    "slugPlaceholder": "e.g. smith-family",
+    "slugHint": "Used in the URL. Can only contain lowercase letters, numbers and hyphens.",
+    "slugHintSettings": "Can only contain lowercase letters, numbers and hyphens (e.g. my-family)",
+    "descLabel": "Description",
+    "descPlaceholder": "Short description of the family...",
+    "originLabel": "Place of origin",
+    "originPlaceholder": "e.g. London, UK",
+    "publicLabel": "Public family",
+    "publicDesc": "Visible to all users without login",
+    "publicDescSettings": "Visible without login on the site",
+    "publicTreeLabel": "Allow public tree",
+    "publicTreeDesc": "Visitors can see the interactive tree",
+    "visibilityTitle": "Visibility",
+    "seoTitle": "SEO settings",
+    "seoNameLabel": "SEO title",
+    "seoNameHint": "Max 70 characters",
+    "seoDescLabel": "SEO description",
+    "seoDescPlaceholder": "Max 160 characters",
+    "createButton": "Create family",
+    "saveSettings": "Save settings"
+  },
+  "familySettings": {
+    "title": "Family settings",
+    "noPermission": "You do not have permission to manage this family's settings.",
+    "dangerTitle": "Danger zone",
+    "dangerDesc": "Deleting the family is permanent and cannot be undone. All members and relationships will be deleted."
+  },
+  "deleteFamily": {
+    "button": "Delete family",
+    "title": "Delete family",
+    "confirm": "Are you sure you want to delete the family {name}? This action is permanent and cannot be undone.",
+    "delete": "Delete"
+  },
+  "collabs": {
+    "inviteTitle": "Invite collaborator",
+    "roleLabel": "Role",
+    "editorRole": "Editor (can edit)",
+    "readonlyRole": "Read-only (view only)",
+    "invalidRole": "Invalid role",
+    "sendButton": "Send invitation",
+    "sendError": "Error sending invitation.",
+    "noCollabs": "No collaborators.",
+    "remove": "Remove",
+    "roleOwner": "Owner",
+    "roleEditor": "Editor",
+    "roleReadonly": "Read-only"
+  },
+  "rels": {
+    "addButton": "Add relationship",
+    "noItems": "No relationships.",
+    "formTitle": "New relationship",
+    "person1": "Person 1",
+    "person2": "Person 2",
+    "typeLabel": "Relationship type",
+    "selectType": "Select relationship type",
+    "required": "Required",
+    "typeParent": "Parent",
+    "typeChild": "Child",
+    "typeSibling": "Sibling",
+    "typeAdoptive": "Adoptive parent",
+    "typeGuardian": "Guardian"
+  },
+  "unions": {
+    "addButton": "Add partnership",
+    "noItems": "No partnerships.",
+    "formTitle": "New partnership",
+    "partner1": "Partner 1",
+    "partner2": "Partner 2",
+    "weddingDate": "Wedding date (optional)",
+    "divorceDate": "Divorce date (optional)",
+    "required": "Required"
+  },
+  "adminNs": {
+    "familiesTitle": "All families",
+    "totalCount": "{count} families total",
+    "colName": "Name",
+    "colVisibility": "Visibility",
+    "open": "Open"
+  },
+  "notFound": {
+    "badge": "Error 404",
+    "title": "Page not found",
+    "subtitle": "The page you are looking for does not exist or has been moved.",
+    "back": "Back",
+    "home": "Go to home"
+  },
+  "app": {
+    "dashboard": "Dashboard",
+    "families": "Families",
+    "admin": "Admin",
+    "logout": "Log out",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   }
 }

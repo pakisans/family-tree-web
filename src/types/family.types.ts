@@ -1,93 +1,72 @@
 import type { Id, BaseDto, BaseFilterRequest } from './base.types';
 import { FamilyAccessRole, InvitationStatus } from './base.types';
 
-// Re-export so consumers can import roles/status from family.types
 export { FamilyAccessRole, InvitationStatus };
-
-// ─── Family ───────────────────────────────────────────────────────────────────
 
 export interface FamilyDto extends BaseDto {
   name: string;
   slug: string;
   description: string | null;
   originPlace: string | null;
-  foundedYear: number | null;
   isPublic: boolean;
   allowPublicTree: boolean;
   seoTitle: string | null;
   seoDescription: string | null;
-  /** The current authenticated user's role in this family (null if unauthenticated) */
-  userAccess: FamilyAccessRole | null;
-}
-
-/** Lightweight family shape used in listings and cards. */
-export interface FamilySummaryDto {
-  id: Id;
-  name: string;
-  slug: string;
-  description: string | null;
-  originPlace: string | null;
-  isPublic: boolean;
-  allowPublicTree: boolean;
-  memberCount: number;
-  /** Populated in admin context */
-  ownerEmail: string | null;
 }
 
 export interface CreateFamilyRequestDto {
   name: string;
   slug: string;
-  description?: string;
-  originPlace?: string;
+  description?: string | null;
+  originPlace?: string | null;
   isPublic: boolean;
+  allowPublicTree?: boolean;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
 }
 
 export interface UpdateFamilyRequestDto {
   name: string;
   slug: string;
-  description?: string;
-  originPlace?: string;
-  foundedYear?: number;
+  description?: string | null;
+  originPlace?: string | null;
   isPublic: boolean;
   allowPublicTree: boolean;
-  seoTitle?: string;
-  seoDescription?: string;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
 }
 
 export interface FamilyFilterRequest extends BaseFilterRequest {
   isPublic?: boolean;
 }
 
-// ─── Family Access / Collaborators ───────────────────────────────────────────
-
-export interface FamilyAccessDto extends BaseDto {
+export interface FamilyAccessDto {
+  id: Id;
   familyId: Id;
   userId: Id;
-  email: string;
-  firstName: string;
-  lastName: string;
-  role: FamilyAccessRole;
-  grantedAt: string;
+  userEmail: string;
+  userFirstName: string;
+  userLastName: string;
+  accessRole: FamilyAccessRole;
+  acceptedAt: string | null;
+  invitedByUserId: Id | null;
+  isActive: boolean;
 }
-
-export interface UpdateFamilyAccessRequestDto {
-  role: FamilyAccessRole;
-}
-
-// ─── Family Invitations ───────────────────────────────────────────────────────
 
 export interface FamilyInvitationDto {
   id: Id;
   familyId: Id;
-  familyName: string;
-  invitedEmail: string;
-  role: FamilyAccessRole;
-  status: InvitationStatus;
+  email: string;
+  accessRole: FamilyAccessRole;
+  token: string;
   expiresAt: string;
+  invitedByUserId: Id | null;
+  status: InvitationStatus;
+  acceptedAt: string | null;
   dateCreated: string;
 }
 
 export interface InviteUserToFamilyRequestDto {
   email: string;
-  role: FamilyAccessRole;
+  accessRole: FamilyAccessRole;
 }

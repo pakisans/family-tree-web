@@ -1,25 +1,30 @@
 import type { MetadataRoute } from 'next';
-import type { FamilySummaryDto } from '@/types/family.types';
+import type { FamilyDto } from '@/types/family.types';
 import type { FilterList } from '@/types/api.types';
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://rodoslov.rs';
 const BACKEND_URL = process.env.BACKEND_URL ?? 'http://localhost:5000';
 
-/** Localized paths per locale (matching routing.ts pathnames). sr has no URL prefix. */
 const PATHS = {
   home: { sr: '/', en: '/en/' },
   families: { sr: '/porodice', en: '/en/families' },
-  family: (slug: string) => ({ sr: `/porodice/${slug}`, en: `/en/families/${slug}` }),
-  tree: (slug: string) => ({ sr: `/porodice/${slug}/stablo`, en: `/en/families/${slug}/tree` }),
+  family: (slug: string) => ({
+    sr: `/porodice/${slug}`,
+    en: `/en/families/${slug}`,
+  }),
+  tree: (slug: string) => ({
+    sr: `/porodice/${slug}/stablo`,
+    en: `/en/families/${slug}/tree`,
+  }),
 };
 
-async function getPublicFamilies(): Promise<FamilySummaryDto[]> {
+async function getPublicFamilies(): Promise<FamilyDto[]> {
   try {
     const res = await fetch(`${BACKEND_URL}/api/families/public`, {
       next: { revalidate: 3600 },
     });
     if (!res.ok) return [];
-    const data = (await res.json()) as FilterList<FamilySummaryDto>;
+    const data = (await res.json()) as FilterList<FamilyDto>;
     return data.items;
   } catch {
     return [];

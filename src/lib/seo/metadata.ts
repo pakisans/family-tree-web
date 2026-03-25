@@ -1,12 +1,3 @@
-/**
- * Centralized metadata builders for Next.js generateMetadata().
- * All public pages use these to produce consistent, SEO-complete metadata.
- *
- * URL rules:
- * - Serbian (default): no locale prefix — /porodice, /porodice/[slug], etc.
- * - English: /en prefix — /en/families, /en/families/[slug], etc.
- */
-
 import type { Metadata } from 'next';
 import { locales, defaultLocale } from '@/i18n/routing';
 import type { Locale } from '@/i18n/routing';
@@ -19,7 +10,6 @@ const LOCALE_LABELS: Record<Locale, string> = {
   en: 'en_US',
 };
 
-/** Build an absolute URL for a locale-specific path. Default locale (sr) has no prefix. */
 function buildUrl(localePath: string, locale: Locale): string {
   if (locale === defaultLocale) return `${BASE_URL}${localePath}`;
   return `${BASE_URL}/${locale}${localePath}`;
@@ -29,10 +19,6 @@ interface MetaOptions {
   locale: Locale;
   title: string;
   description: string;
-  /**
-   * Localized path per locale, without locale prefix.
-   * e.g. { sr: '/porodice', en: '/families' }
-   */
   paths: Record<Locale, string>;
   image?: string;
   noIndex?: boolean;
@@ -49,7 +35,7 @@ export function buildMetadata(options: MetaOptions): Metadata {
   for (const l of locales) {
     languages[l] = buildUrl(paths[l], l);
   }
-  // x-default points to the default language (sr, no prefix)
+
   languages['x-default'] = buildUrl(paths[defaultLocale], defaultLocale);
 
   return {
@@ -118,11 +104,20 @@ export function buildFamiliesMetadata(locale: Locale): Metadata {
 
 export function buildFamilyMetadata(
   locale: Locale,
-  family: { slug: string; name: string; description?: string | null; ogImage?: string | null },
+  family: {
+    slug: string;
+    name: string;
+    description?: string | null;
+    ogImage?: string | null;
+  },
 ): Metadata {
   const descriptions: Record<Locale, string> = {
-    sr: family.description ?? `Porodično stablo porodice ${family.name}. Istražite istoriju i poreklo.`,
-    en: family.description ?? `Family tree of the ${family.name} family. Explore history and origins.`,
+    sr:
+      family.description ??
+      `Porodično stablo porodice ${family.name}. Istražite istoriju i poreklo.`,
+    en:
+      family.description ??
+      `Family tree of the ${family.name} family. Explore history and origins.`,
   };
   return buildMetadata({
     locale,
@@ -138,7 +133,12 @@ export function buildFamilyMetadata(
 
 export function buildPersonMetadata(
   locale: Locale,
-  person: { firstName: string; lastName?: string; familySlug: string; personId: string },
+  person: {
+    firstName: string;
+    lastName?: string;
+    familySlug: string;
+    personId: string;
+  },
 ): Metadata {
   const fullName = `${person.firstName}${person.lastName ? ` ${person.lastName}` : ''}`;
   const descriptions: Record<Locale, string> = {

@@ -2,9 +2,11 @@
 
 import Link from 'next/link';
 import { useParams, usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { useFamily } from '@/features/families/hooks/useFamilies';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
+import { useMyFamilyRole } from '@/features/collaborators/hooks/useCollaborators';
 import {
   canEditFamily,
   canManageFamilyAccess,
@@ -21,7 +23,11 @@ export default function FamilyLayout({ children }: FamilyLayoutProps) {
   const { id } = useParams<{ id: string }>();
   const pathname = usePathname();
   const { user } = useCurrentUser();
-  const { data: family, isLoading } = useFamily(Number(id));
+  const numId = Number(id);
+  const { data: family, isLoading } = useFamily(numId);
+  const myRole = useMyFamilyRole(numId);
+  const t = useTranslations('common');
+  const tFamily = useTranslations('family');
 
   if (isLoading) {
     return (
@@ -33,43 +39,51 @@ export default function FamilyLayout({ children }: FamilyLayoutProps) {
 
   if (!family) return null;
 
-  const userAccess = family.userAccess ?? null;
-
   const navItems = [
-    { href: APP_ROUTES.familyMembers(id), label: 'Članovi' },
-    { href: APP_ROUTES.familyTree(id), label: 'Stablo' },
-    ...(canEditFamily(user, userAccess)
-      ? [{ href: APP_ROUTES.familyRelationships(id), label: 'Srodstvo' }]
+    { href: APP_ROUTES.familyMembers(id), label: t('members') },
+    { href: APP_ROUTES.familyTree(id), label: tFamily('tree') },
+    ...(canEditFamily(user, myRole)
+      ? [
+          {
+            href: APP_ROUTES.familyRelationships(id),
+            label: t('relationships'),
+          },
+        ]
       : []),
-    ...(canEditFamily(user, userAccess)
-      ? [{ href: APP_ROUTES.familyUnions(id), label: 'Partnerstva' }]
+    ...(canEditFamily(user, myRole)
+      ? [{ href: APP_ROUTES.familyUnions(id), label: t('unions') }]
       : []),
-    ...(canManageFamilyAccess(user, userAccess)
-      ? [{ href: APP_ROUTES.familyCollaborators(id), label: 'Saradnici' }]
+    ...(canManageFamilyAccess(user, myRole)
+      ? [
+          {
+            href: APP_ROUTES.familyCollaborators(id),
+            label: t('collaborators'),
+          },
+        ]
       : []),
-    ...(canManageFamilySettings(user, userAccess)
-      ? [{ href: APP_ROUTES.familySettings(id), label: 'Podešavanja' }]
+    ...(canManageFamilySettings(user, myRole)
+      ? [{ href: APP_ROUTES.familySettings(id), label: t('settings') }]
       : []),
   ];
 
   return (
     <div className="space-y-4 sm:space-y-6 3xl:space-y-10">
-      {/* Family header */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs 3xl:text-sm text-muted font-medium mb-1 uppercase tracking-wider">
-            Porodica
+            {tFamily('familyLabel')}
           </p>
           <h1 className="font-display text-xl sm:text-2xl 2xl:text-3xl 3xl:text-5xl font-bold text-foreground truncate">
             {family.name}
           </h1>
           {family.originPlace && (
-            <p className="text-sm 3xl:text-lg text-muted mt-0.5 truncate">{family.originPlace}</p>
+            <p className="text-sm 3xl:text-lg text-muted mt-0.5 truncate">
+              {family.originPlace}
+            </p>
           )}
         </div>
       </div>
 
-      {/* Sub-navigation — scrollable on mobile */}
       <nav className="flex items-center gap-0.5 border-b border-border overflow-x-auto scrollbar-hide -mx-4 sm:mx-0 px-4 sm:px-0">
         {navItems.map((item) => {
           const isActive = pathname === item.href;
@@ -89,7 +103,6 @@ export default function FamilyLayout({ children }: FamilyLayoutProps) {
         })}
       </nav>
 
-      {/* Page content */}
       <div className="pt-1">{children}</div>
     </div>
   );

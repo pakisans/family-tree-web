@@ -1,16 +1,3 @@
-/**
- * Typed route constants and builder functions.
- *
- * PUBLIC routes: live under /[locale]/ — use the locale-aware Link from src/i18n/navigation.ts.
- * APP routes: live under /app/ — use next/link directly.
- *
- * Builder functions return the path string; locale is handled by next-intl's <Link>.
- */
-
-// ---------------------------------------------------------------------------
-// Public routes (locale-prefix handled by next-intl)
-// ---------------------------------------------------------------------------
-
 export const PUBLIC_ROUTES = {
   home: '/',
   families: '/families',
@@ -22,20 +9,11 @@ export const PUBLIC_ROUTES = {
   donate: '/donate',
 } as const;
 
-// ---------------------------------------------------------------------------
-// App routes (no locale prefix)
-// ---------------------------------------------------------------------------
-
 export const APP_ROUTES = {
-  // Auth
   login: '/app/login',
   register: '/app/register',
   acceptInvitation: '/app/accept-invitation',
-
-  // Authenticated core
   dashboard: '/app/dashboard',
-
-  // Families
   families: '/app/families',
   familyNew: '/app/families/new',
   family: (id: string) => `/app/families/${id}`,
@@ -50,16 +28,10 @@ export const APP_ROUTES = {
   familyUnions: (id: string) => `/app/families/${id}/unions`,
   familyCollaborators: (id: string) => `/app/families/${id}/collaborators`,
   familyTree: (id: string) => `/app/families/${id}/tree`,
-
-  // Admin
   admin: '/app/admin',
   adminFamilies: '/app/admin/families',
   adminUsers: '/app/admin/users',
 } as const;
-
-// ---------------------------------------------------------------------------
-// API routes (BFF — Next.js Route Handlers)
-// ---------------------------------------------------------------------------
 
 export const API_ROUTES = {
   auth: {

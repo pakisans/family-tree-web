@@ -1,8 +1,3 @@
-/**
- * Public person detail page — Server Component.
- * Shows person info within the context of their public family.
- */
-
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Link } from '@/i18n/navigation';
@@ -15,13 +10,12 @@ import {
 import { serverFetch, ServerFetchError } from '@/lib/api/serverFetch';
 import { Gender } from '@/types/base.types';
 import type { FamilyDto } from '@/types/family.types';
-import type { PublicPersonTreeGraphDto, PublicGraphNode } from '@/types/tree.types';
+import type { PersonTreeGraphDto, GraphNode } from '@/types/tree.types';
 import type { Locale } from '@/i18n/routing';
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://rodoslov.rs';
 const BACKEND_URL = process.env.BACKEND_URL ?? 'http://localhost:5000';
 
-/** Minimal public person shape derived from the graph API. */
 interface PublicPersonInfo {
   id: number;
   firstName: string;
@@ -35,22 +29,15 @@ interface PublicPersonInfo {
   isPublic: true;
 }
 
-function parseGender(g: string | undefined): Gender {
-  if (g === 'Male') return Gender.Male;
-  if (g === 'Female') return Gender.Female;
-  return Gender.Unknown;
-}
-
-function nodeToPersonInfo(node: PublicGraphNode): PublicPersonInfo | null {
-  if (node.type !== 'person' || !node.personId) return null;
+function nodeToPersonInfo(node: GraphNode): PublicPersonInfo | null {
   return {
-    id: node.personId,
+    id: node.id,
     firstName: node.firstName ?? '',
     lastName: node.lastName ?? null,
-    gender: parseGender(node.gender),
+    gender: node.gender,
     birthDate: node.birthDate ?? null,
     deathDate: node.deathDate ?? null,
-    birthPlace: null,  // not exposed in public graph response
+    birthPlace: null,
     deathPlace: null,
     biography: null,
     isPublic: true,
@@ -69,19 +56,16 @@ async function getFamily(slug: string): Promise<FamilyDto | null> {
   }
 }
 
-/**
- * Fetches a public person via GET /api/public/families/{slug}/graph/{personId}
- * with minimal depth (up=0, down=0) to retrieve just the root person node.
- */
-async function getPerson(slug: string, personId: string): Promise<PublicPersonInfo | null> {
+async function getPerson(
+  slug: string,
+  personId: string,
+): Promise<PublicPersonInfo | null> {
   try {
-    const graph = await serverFetch<PublicPersonTreeGraphDto>(
+    const graph = await serverFetch<PersonTreeGraphDto>(
       `${BACKEND_URL}/api/public/families/${slug}/graph/${personId}?up=0&down=0&includePartners=false&includeSiblings=false`,
       { revalidate: 300 },
     );
-    const rootNode = graph.nodes.find(
-      (n) => n.type === 'person' && n.personId === Number(personId),
-    );
+    const rootNode = graph.nodes.find((n) => n.id === Number(personId));
     return rootNode ? nodeToPersonInfo(rootNode) : null;
   } catch (err) {
     if (err instanceof ServerFetchError && err.statusCode === 404) return null;
@@ -170,7 +154,6 @@ export default async function PersonPage({
       />
 
       <main className="min-h-screen bg-background">
-        {/* Header */}
         <div className="bg-primary-dark text-white py-14">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <nav
@@ -215,10 +198,8 @@ export default async function PersonPage({
           </div>
         </div>
 
-        {/* Body */}
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {/* Vitals */}
             <div className="md:col-span-1 space-y-4">
               <div className="bg-card rounded-2xl border border-border p-5 space-y-4">
                 {person.birthDate && (
@@ -264,7 +245,6 @@ export default async function PersonPage({
               </div>
             </div>
 
-            {/* Biography */}
             <div className="md:col-span-2 space-y-6">
               {person.biography && (
                 <div className="bg-card rounded-2xl border border-border p-6">

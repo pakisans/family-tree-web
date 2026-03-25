@@ -3,19 +3,12 @@
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { useTranslations } from 'next-intl';
 import { useCreateRelationship } from '../hooks/useRelationships';
 import { Select } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
-import { RelationshipType, RELATIONSHIP_TYPE_LABELS } from '@/types/base.types';
+import { RelationshipType } from '@/types/base.types';
 import type { PersonSummaryDto } from '@/types/person.types';
-
-const schema = z.object({
-  fromPersonId: z.string().min(1, 'Obavezno'),
-  toPersonId: z.string().min(1, 'Obavezno'),
-  type: z.preprocess((v) => Number(v), z.nativeEnum(RelationshipType)),
-});
-
-type FormValues = z.infer<typeof schema>;
 
 interface RelationshipFormProps {
   familyId: string;
@@ -23,12 +16,37 @@ interface RelationshipFormProps {
   onSuccess: () => void;
 }
 
+type FormValues = {
+  fromPersonId: string;
+  toPersonId: string;
+  relationshipType: RelationshipType;
+};
+
 export function RelationshipForm({
   familyId,
   persons,
   onSuccess,
 }: RelationshipFormProps) {
   const createRelationship = useCreateRelationship(Number(familyId));
+  const t = useTranslations('rels');
+  const tCommon = useTranslations('common');
+
+  const schema = z.object({
+    fromPersonId: z.string().min(1, t('required')),
+    toPersonId: z.string().min(1, t('required')),
+    relationshipType: z.preprocess((v) => Number(v), z.nativeEnum(RelationshipType).refine(
+      (type) => type !== RelationshipType.Unknown,
+      t('selectType')
+    )),
+  });
+
+  const typeOptions = [
+    { value: String(RelationshipType.Parent), label: t('typeParent') },
+    { value: String(RelationshipType.Child), label: t('typeChild') },
+    { value: String(RelationshipType.Sibling), label: t('typeSibling') },
+    { value: String(RelationshipType.AdoptiveParent), label: t('typeAdoptive') },
+    { value: String(RelationshipType.Guardian), label: t('typeGuardian') },
+  ];
 
   const {
     control,
@@ -41,10 +59,9 @@ export function RelationshipForm({
 
   async function onSubmit(data: FormValues) {
     await createRelationship.mutateAsync({
-      familyId: Number(familyId),
       fromPersonId: Number(data.fromPersonId),
       toPersonId: Number(data.toPersonId),
-      relationshipType: data.type,
+      relationshipType: data.relationshipType,
     });
     reset();
     onSuccess();
@@ -55,17 +72,10 @@ export function RelationshipForm({
     label: `${p.firstName} ${p.lastName ?? ''}`,
   }));
 
-  const typeOptions = (
-    Object.entries(RELATIONSHIP_TYPE_LABELS) as [string, string][]
-  ).map(([value, label]) => ({
-    value,
-    label,
-  }));
-
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <h3 className="font-display font-bold text-foreground">
-        Nova srodstvena veza
+        {t('formTitle')}
       </h3>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Controller
@@ -73,7 +83,7 @@ export function RelationshipForm({
           name="fromPersonId"
           render={({ field }) => (
             <Select
-              label="Osoba 1"
+              label={t('person1')}
               options={personOptions}
               value={field.value}
               onChange={field.onChange}
@@ -84,15 +94,15 @@ export function RelationshipForm({
         />
         <Controller
           control={control}
-          name="type"
+          name="relationshipType"
           render={({ field }) => (
             <Select
-              label="Tip veze"
+              label={t('typeLabel')}
               options={typeOptions}
               value={String(field.value ?? '')}
               onChange={(v) => field.onChange(Number(v))}
               onBlur={field.onBlur}
-              error={errors.type?.message}
+              error={errors.relationshipType?.message}
             />
           )}
         />
@@ -101,7 +111,7 @@ export function RelationshipForm({
           name="toPersonId"
           render={({ field }) => (
             <Select
-              label="Osoba 2"
+              label={t('person2')}
               options={personOptions}
               value={field.value}
               onChange={field.onChange}
@@ -113,10 +123,10 @@ export function RelationshipForm({
       </div>
       <div className="flex gap-3">
         <Button type="submit" loading={createRelationship.isPending}>
-          Sačuvaj
+          {tCommon('save')}
         </Button>
         <Button type="button" variant="ghost" onClick={onSuccess}>
-          Otkaži
+          {tCommon('cancel')}
         </Button>
       </div>
     </form>

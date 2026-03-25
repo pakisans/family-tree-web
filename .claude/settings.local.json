@@ -1,5 +1,11 @@
 {
   "permissions": {
-    "allow": ["Bash(xargs:*)", "Bash(grep:*)"]
+    "allow": [
+      "Bash(xargs:*)",
+      "Bash(grep:*)",
+      "Bash(pnpm tsc:*)",
+      "Bash(pnpm add:*)",
+      "Bash(pnpm build:*)"
+    ]
   }
 }

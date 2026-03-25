@@ -8,13 +8,13 @@ interface UnionNodeData {
   [key: string]: unknown;
 }
 
-export const UnionNode = memo(function UnionNode({ data }: NodeProps<Node<UnionNodeData>>) {
+export const UnionNode = memo(function UnionNode({
+  data,
+}: NodeProps<Node<UnionNodeData>>) {
   return (
     <div className="relative w-10 h-10 flex items-center justify-center">
-      {/* Diamond shape via rotation */}
       <div className="w-6 h-6 bg-gold/80 border-2 border-gold rotate-45 rounded-sm shadow-sm" />
 
-      {/* Marriage year label */}
       {data.marriageYear && (
         <span className="absolute -bottom-5 left-1/2 -translate-x-1/2 text-[10px] text-muted whitespace-nowrap">
           {data.marriageYear}

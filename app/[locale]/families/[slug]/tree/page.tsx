@@ -1,8 +1,3 @@
-/**
- * Public family tree page — RSC shell.
- * Validates access server-side, then hands off to the client-side graph renderer.
- */
-
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Link } from '@/i18n/navigation';
@@ -65,13 +60,10 @@ export default async function FamilyTreePage({
     );
   }
 
-  // The interactive graph renderer is a client component — lazy loaded.
-  // It will fetch /api/families/:id/tree on the client with TanStack Query.
   const { FamilyTreeView } = await import('@/features/tree/components/FamilyTreeView');
 
   return (
     <main className="h-[calc(100dvh-4rem)] bg-background flex flex-col">
-      {/* Toolbar */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-card shrink-0">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <Link
@@ -86,7 +78,6 @@ export default async function FamilyTreePage({
         <span className="text-xs text-muted hidden sm:block shrink-0 ml-3">{family.name}</span>
       </div>
 
-      {/* Graph canvas — fills remaining height */}
       <div className="flex-1 min-h-0 overflow-hidden">
         <FamilyTreeView familySlug={slug} isPublic />
       </div>

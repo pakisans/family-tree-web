@@ -40,6 +40,12 @@ yarn-error.log*
 
 # Claude agent context (local only)
 CLAUDE.md
+/claude
+CLAUDE.md
+
+BACKEND.md
+
+AGENT_SUMMARY.md
 
 # vercel
 .vercel
@@ -48,9 +54,4 @@ CLAUDE.md
 *.tsbuildinfo
 next-env.d.ts
 
-CLAUDE.md
-
-BACKEND.md
-
-AGENT_SUMMARY.md
 .env

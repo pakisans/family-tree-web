@@ -1,19 +1,23 @@
+'use client';
+
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/Badge';
-import type { FamilySummaryDto } from '@/types/family.types';
+import type { FamilyDto } from '@/types/family.types';
 
 interface FamilyCardProps {
-  family: FamilySummaryDto;
+  family: FamilyDto;
   /** App route (/app/families/[id]) vs public route (/families/[slug]) */
   linkTo?: 'app' | 'public';
 }
 
 export function FamilyCard({ family, linkTo = 'app' }: FamilyCardProps) {
-  console.log(family);
   const href =
     linkTo === 'app'
       ? `/app/families/${family.id}/members`
       : `/families/${family.slug}`;
+
+  const t = useTranslations('families');
 
   return (
     <Link
@@ -25,7 +29,7 @@ export function FamilyCard({ family, linkTo = 'app' }: FamilyCardProps) {
           {family.name}
         </h3>
         <Badge variant={family.isPublic ? 'primary' : 'muted'}>
-          {family.isPublic ? 'Javna' : 'Privatna'}
+          {family.isPublic ? t('public') : t('private')}
         </Badge>
       </div>
 
@@ -51,9 +55,6 @@ export function FamilyCard({ family, linkTo = 'app' }: FamilyCardProps) {
             </svg>
             {family.originPlace}
           </span>
-        )}
-        {family.memberCount !== undefined && (
-          <span>{family.memberCount} članova</span>
         )}
       </div>
     </Link>

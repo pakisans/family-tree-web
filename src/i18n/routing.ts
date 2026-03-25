@@ -5,10 +5,16 @@ export type Locale = (typeof locales)[number];
 
 export const defaultLocale: Locale = 'sr';
 
+export const LOCALE_COOKIE = 'NEXT_LOCALE';
+
 export const routing = defineRouting({
   locales,
   defaultLocale,
   localePrefix: 'as-needed',
+  localeCookie: {
+    name: LOCALE_COOKIE,
+    maxAge: 60 * 60 * 24 * 365,
+  },
   pathnames: {
     '/': '/',
     '/about': {

@@ -1,13 +1,10 @@
 import type { Id, BaseDto, BaseFilterRequest } from './base.types';
 import { Gender } from './base.types';
 
-// Re-export so consumers can import Gender from person.types
 export { Gender };
 
-// ─── Person ───────────────────────────────────────────────────────────────────
-
 export interface PersonDto extends BaseDto {
-  familyId: Id;
+  familyId: Id | null;
   firstName: string;
   lastName: string | null;
   birthDate: string | null;
@@ -19,10 +16,9 @@ export interface PersonDto extends BaseDto {
   isPublic: boolean;
 }
 
-/** Lightweight shape used in lists, cards, tree nodes, relationship/union context. */
 export interface PersonSummaryDto {
   id: Id;
-  familyId: Id;
+  familyId: Id | null;
   firstName: string;
   lastName: string | null;
   birthDate: string | null;
@@ -32,30 +28,27 @@ export interface PersonSummaryDto {
   isPublic: boolean;
 }
 
-// ─── Request DTOs ─────────────────────────────────────────────────────────────
-
 export interface CreatePersonRequestDto {
-  familyId: Id;
   firstName: string;
-  lastName?: string;
-  birthDate?: string;
-  deathDate?: string;
+  lastName?: string | null;
+  birthDate?: string | null;
+  deathDate?: string | null;
   gender: Gender;
-  birthPlace?: string;
-  deathPlace?: string;
-  biography?: string;
+  birthPlace?: string | null;
+  deathPlace?: string | null;
+  biography?: string | null;
   isPublic?: boolean;
 }
 
 export interface UpdatePersonRequestDto {
   firstName: string;
-  lastName?: string;
-  birthDate?: string;
-  deathDate?: string;
+  lastName?: string | null;
+  birthDate?: string | null;
+  deathDate?: string | null;
   gender: Gender;
-  birthPlace?: string;
-  deathPlace?: string;
-  biography?: string;
+  birthPlace?: string | null;
+  deathPlace?: string | null;
+  biography?: string | null;
   isPublic: boolean;
 }
 

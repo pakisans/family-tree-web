@@ -40,7 +40,6 @@ export function MembersClientView({
 
   return (
     <div>
-      {/* Search */}
       <div className="relative mb-5">
         <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted pointer-events-none" />
         <input
@@ -66,9 +65,9 @@ export function MembersClientView({
                 ? `${birthYear} – ${deathYear}`
                 : `* ${birthYear}`
               : null;
-            const initials =
-              person.firstName[0] + (person.lastName?.[0] ?? '');
-            const accentClass = GENDER_ACCENT[person.gender] ?? GENDER_ACCENT[Gender.Unknown];
+            const initials = person.firstName[0] + (person.lastName?.[0] ?? '');
+            const accentClass =
+              GENDER_ACCENT[person.gender] ?? GENDER_ACCENT[Gender.Unknown];
 
             return (
               <Link

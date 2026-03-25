@@ -9,10 +9,6 @@ interface ErrorPageProps {
   reset: () => void;
 }
 
-/**
- * Error boundary for the authenticated /app/* area.
- * Rendered inside AppLayout (sidebar is visible).
- */
 export default function AppError({ error, reset }: ErrorPageProps) {
   useEffect(() => {
     console.error('[App error]', error);
@@ -20,7 +16,6 @@ export default function AppError({ error, reset }: ErrorPageProps) {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[50vh] text-center px-4 py-16">
-      {/* Icon */}
       <div className="w-14 h-14 rounded-full bg-rose/10 flex items-center justify-center mb-6">
         <AlertCircleIcon className="w-7 h-7 text-rose" />
       </div>
@@ -34,12 +29,14 @@ export default function AppError({ error, reset }: ErrorPageProps) {
       </h1>
 
       <p className="text-muted text-sm max-w-sm mb-2">
-        Greška je sprečila učitavanje ove stranice. Pokušajte ponovo ili se vratite na kontrolnu
-        tablu.
+        Greška je sprečila učitavanje ove stranice. Pokušajte ponovo ili se
+        vratite na kontrolnu tablu.
       </p>
 
       {error.digest && (
-        <p className="text-xs text-muted/50 font-mono mb-8">ID: {error.digest}</p>
+        <p className="text-xs text-muted/50 font-mono mb-8">
+          ID: {error.digest}
+        </p>
       )}
 
       {!error.digest && <div className="mb-8" />}

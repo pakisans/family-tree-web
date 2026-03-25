@@ -4,6 +4,7 @@ import NextLink from 'next/link';
 import { useAuthStore } from '@/stores/authStore';
 import { authApi } from '@/lib/api/auth.api';
 import { useRouter } from 'next/navigation';
+import type { ServerUser } from './Header';
 
 interface HeaderAuthProps {
   labels: {
@@ -12,9 +13,30 @@ interface HeaderAuthProps {
     register: string;
     logout: string;
   };
+  serverUser: ServerUser | null;
 }
 
-export function HeaderAuth({ labels }: HeaderAuthProps) {
+function UserAvatar({
+  firstName,
+  lastName,
+  email,
+}: {
+  firstName?: string;
+  lastName?: string;
+  email: string;
+}) {
+  const initials =
+    firstName || lastName
+      ? `${firstName?.[0] ?? ''}${lastName?.[0] ?? ''}`.toUpperCase()
+      : (email[0] ?? '?').toUpperCase();
+  return (
+    <div className="w-8 h-8 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-xs font-bold text-primary shrink-0 select-none">
+      {initials}
+    </div>
+  );
+}
+
+export function HeaderAuth({ labels, serverUser }: HeaderAuthProps) {
   const { user, isInitialized, clear } = useAuthStore();
   const router = useRouter();
 
@@ -24,32 +46,25 @@ export function HeaderAuth({ labels }: HeaderAuthProps) {
     router.push('/');
   }
 
-  // Reserve exact space while auth state is being determined — prevents layout shift.
-  // We render invisible "not logged in" buttons because that's the most common first-load state.
-  if (!isInitialized) {
-    return (
-      <div className="hidden md:flex items-center gap-2 invisible" aria-hidden="true">
-        <span className="px-3 py-1.5 text-sm font-medium">{labels.login}</span>
-        <span className="px-4 py-1.5 text-sm font-semibold border-2 border-primary rounded-full">
-          {labels.register}
-        </span>
-      </div>
-    );
-  }
+  const displayUser = isInitialized ? user : serverUser;
 
-  if (user) {
+  if (displayUser) {
     return (
-      <div className="hidden md:flex items-center gap-2">
-        <span className="text-sm text-muted font-medium truncate max-w-[160px]">{user.email}</span>
+      <div className="hidden md:flex items-center gap-1">
+        <UserAvatar
+          firstName={displayUser.firstName}
+          lastName={displayUser.lastName}
+          email={displayUser.email}
+        />
         <NextLink
           href="/app/dashboard"
-          className="px-4 py-1.5 text-sm font-semibold bg-primary text-white rounded-full hover:bg-primary-dark transition-all duration-200"
+          className="px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/10 rounded-lg transition-colors"
         >
           {labels.dashboard}
         </NextLink>
         <button
           onClick={handleLogout}
-          className="cursor-pointer px-3 py-1.5 text-sm font-medium text-muted hover:text-foreground transition-colors"
+          className="cursor-pointer px-3 py-1.5 text-sm font-medium text-muted hover:text-foreground hover:bg-background rounded-lg transition-colors"
         >
           {labels.logout}
         </button>
@@ -58,10 +73,10 @@ export function HeaderAuth({ labels }: HeaderAuthProps) {
   }
 
   return (
-    <div className="hidden md:flex items-center gap-2">
+    <div className="hidden md:flex items-center gap-1.5">
       <NextLink
         href="/app/login"
-        className="px-3 py-1.5 text-sm font-medium text-muted hover:text-foreground transition-colors"
+        className="px-3 py-1.5 text-sm font-medium text-muted hover:text-foreground transition-colors rounded-lg hover:bg-background"
       >
         {labels.login}
       </NextLink>

@@ -3,6 +3,7 @@
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { useTranslations } from 'next-intl';
 import { useInviteCollaborator } from '../hooks/useCollaborators';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
@@ -10,27 +11,33 @@ import { Button } from '@/components/ui/Button';
 import { FamilyAccessRole } from '@/types/base.types';
 import type { Id } from '@/types/base.types';
 
-const schema = z.object({
-  email: z.string().email('Neispravan email'),
-  role: z.preprocess((v) => Number(v), z.nativeEnum(FamilyAccessRole).refine(
-    (r) => r === FamilyAccessRole.Editor || r === FamilyAccessRole.ReadOnly,
-    'Neispravna uloga'
-  )),
-});
-
-type FormValues = z.infer<typeof schema>;
-
 interface InviteFormProps {
   familyId: Id;
 }
 
-const roleOptions = [
-  { value: String(FamilyAccessRole.Editor), label: 'Urednik (može menjati)' },
-  { value: String(FamilyAccessRole.ReadOnly), label: 'Čitalac (samo pregled)' },
-];
+type FormValues = {
+  email: string;
+  role: FamilyAccessRole;
+};
 
 export function InviteForm({ familyId }: InviteFormProps) {
   const invite = useInviteCollaborator(familyId);
+  const t = useTranslations('collabs');
+  const tErrors = useTranslations('errors');
+  const tAuth = useTranslations('auth');
+
+  const schema = z.object({
+    email: z.string().email(tErrors('invalidEmail')),
+    role: z.preprocess((v) => Number(v), z.nativeEnum(FamilyAccessRole).refine(
+      (r) => r === FamilyAccessRole.Editor || r === FamilyAccessRole.ReadOnly,
+      t('invalidRole')
+    )),
+  });
+
+  const roleOptions = [
+    { value: String(FamilyAccessRole.Editor), label: t('editorRole') },
+    { value: String(FamilyAccessRole.ReadOnly), label: t('readonlyRole') },
+  ];
 
   const {
     register,
@@ -46,10 +53,10 @@ export function InviteForm({ familyId }: InviteFormProps) {
 
   async function onSubmit(data: FormValues) {
     try {
-      await invite.mutateAsync({ email: data.email, role: data.role });
+      await invite.mutateAsync({ email: data.email, accessRole: data.role });
       reset();
     } catch {
-      setError('root', { message: 'Greška pri slanju pozivnice.' });
+      setError('root', { message: t('sendError') });
     }
   }
 
@@ -58,7 +65,7 @@ export function InviteForm({ familyId }: InviteFormProps) {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="sm:col-span-2">
           <Input
-            label="Email adresa"
+            label={tAuth('email')}
             type="email"
             placeholder="korisnik@primer.rs"
             error={errors.email?.message}
@@ -70,7 +77,7 @@ export function InviteForm({ familyId }: InviteFormProps) {
           name="role"
           render={({ field }) => (
             <Select
-              label="Uloga"
+              label={t('roleLabel')}
               options={roleOptions}
               value={String(field.value)}
               onChange={(v) => field.onChange(Number(v))}
@@ -84,7 +91,7 @@ export function InviteForm({ familyId }: InviteFormProps) {
         <p className="text-sm text-rose">{errors.root.message}</p>
       )}
       <Button type="submit" loading={invite.isPending}>
-        Pošalji pozivnicu
+        {t('sendButton')}
       </Button>
     </form>
   );

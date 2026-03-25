@@ -1,14 +1,8 @@
 import type { Id } from './base.types';
-import { Gender, RelationshipType } from './base.types';
+import { Gender } from './base.types';
 
-// Re-export for convenience
-export { Gender, RelationshipType };
+export { Gender };
 
-// ─── Backend graph DTOs (new API) ─────────────────────────────────────────────
-
-/**
- * A person node returned by GET /api/persons/{id}/graph
- */
 export interface GraphNode {
   id: Id;
   nodeType: 'person';
@@ -16,18 +10,13 @@ export interface GraphNode {
   lastName: string | null;
   birthDate: string | null;
   deathDate: string | null;
-  gender: Gender; // 0=Unknown, 1=Male, 2=Female
-  familyId: Id;
+  gender: Gender;
+  familyId: Id | null;
   isRoot: boolean;
   isPublic: boolean;
-  birthPlace?: string | null;
-  /** negative=ancestors, 0=root, positive=descendants */
   level: number;
 }
 
-/**
- * A directed edge returned by GET /api/persons/{id}/graph
- */
 export interface GraphEdge {
   id: string;
   sourceId: Id;
@@ -35,9 +24,6 @@ export interface GraphEdge {
   edgeType: 'parent-child' | 'union';
 }
 
-/**
- * Full graph response from GET /api/persons/{id}/graph
- */
 export interface PersonTreeGraphDto {
   rootPersonId: Id;
   upDepth: number;
@@ -48,11 +34,8 @@ export interface PersonTreeGraphDto {
   edges: GraphEdge[];
 }
 
-// Legacy alias — graphMapper still uses PersonNodeData
 export type PersonTreeNodeDto = GraphNode;
 export type PersonTreeEdgeDto = GraphEdge;
-
-// ─── Tree query params ────────────────────────────────────────────────────────
 
 export interface PersonTreeFilterRequest {
   up?: number;
@@ -60,8 +43,6 @@ export interface PersonTreeFilterRequest {
   includePartners?: boolean;
   includeSiblings?: boolean;
 }
-
-// ─── Tree UI controls state ───────────────────────────────────────────────────
 
 export interface TreeControls {
   up: number;
@@ -77,45 +58,41 @@ export const DEFAULT_TREE_CONTROLS: TreeControls = {
   includeSiblings: false,
 };
 
-// ─── Public graph DTOs (GET /api/public/families/{slug}/graph/{personId}) ─────
+export type TreeBgPattern = 'dots' | 'lines' | 'cross' | 'none';
 
-export interface PublicGraphNode {
-  id: string;           // "person-{id}" or "union-{id}"
-  type: 'person' | 'union';
-  level: number;
-  // person fields
-  personId?: number;
-  firstName?: string;
-  middleName?: string;
-  lastName?: string;
-  birthDate?: string;
-  deathDate?: string;
-  gender?: string;      // "Male" | "Female" | "Other"
-  // union fields
-  unionId?: number;
-  unionType?: string;   // "Marriage" | "Partnership" | "Other"
+export interface TreeStyle {
+  themeId: string;
+  pattern: TreeBgPattern;
 }
 
-export interface PublicGraphEdge {
+export interface TreeTheme {
   id: string;
-  source: string;       // node id string
-  target: string;
-  type: 'parent-child' | 'union';
-  relationshipType?: number;
+  name: string;
+  bg: string;
+  patternColor: string;
 }
 
-export interface PublicPersonTreeGraphDto {
-  nodes: PublicGraphNode[];
-  edges: PublicGraphEdge[];
-}
+export const TREE_THEMES: TreeTheme[] = [
+  { id: 'cream', name: 'Krema', bg: '#F8F4EE', patternColor: '#E5DDD4' },
+  { id: 'white', name: 'Bela', bg: '#FFFFFF', patternColor: '#E0E0E0' },
+  {
+    id: 'parchment',
+    name: 'Pergament',
+    bg: '#EDE3C5',
+    patternColor: '#D4BF95',
+  },
+  { id: 'forest', name: 'Šuma', bg: '#1A2E28', patternColor: '#2D4739' },
+  { id: 'night', name: 'Noć', bg: '#1C1C1C', patternColor: '#2E2E2E' },
+  { id: 'slate', name: 'Škriljevac', bg: '#1E293B', patternColor: '#334155' },
+];
 
-// ─── React Flow node data shapes ──────────────────────────────────────────────
+export const DEFAULT_TREE_STYLE: TreeStyle = {
+  themeId: 'cream',
+  pattern: 'dots',
+};
 
-/** Data payload for a person node in the React Flow graph. */
 export type PersonNodeData = GraphNode & Record<string, unknown>;
 
-/** Data payload for a union node in the React Flow graph. */
 export interface UnionNodeData {
-  unionType?: string;
   [key: string]: unknown;
 }

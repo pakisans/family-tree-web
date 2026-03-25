@@ -29,30 +29,26 @@ export default async function LocaleNotFound() {
 
   return (
     <main className="flex flex-col items-center justify-center min-h-[60vh] px-4 py-20 text-center">
-      {/* Logo mark */}
       <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-8">
         <TreeLogoIcon className="w-8 h-8 text-primary" />
       </div>
 
-      {/* Error number */}
       <p className="font-display text-8xl sm:text-9xl font-black text-primary/15 leading-none select-none mb-2">
         404
       </p>
 
-      {/* Eyebrow */}
       <p className="text-xs font-semibold uppercase tracking-widest text-primary mb-3">
         {t.eyebrow}
       </p>
 
-      {/* Title */}
       <h1 className="font-display text-2xl sm:text-3xl font-bold text-foreground mb-4">
         {t.title}
       </h1>
 
-      {/* Description */}
-      <p className="text-muted text-sm sm:text-base max-w-md mb-10">{t.description}</p>
+      <p className="text-muted text-sm sm:text-base max-w-md mb-10">
+        {t.description}
+      </p>
 
-      {/* Actions */}
       <div className="flex items-center gap-3 flex-wrap justify-center">
         <BackButton label={t.back} />
         <Link

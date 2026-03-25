@@ -1,4 +1,7 @@
+'use client';
+
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { cn } from '@/utils/cn';
 import type { ReactNode } from 'react';
 import { ArrowLeftIcon } from '@/components/icons';
@@ -12,6 +15,8 @@ interface PageHeaderProps {
 }
 
 export function PageHeader({ title, description, actions, backHref, className }: PageHeaderProps) {
+  const t = useTranslations('common');
+
   return (
     <div className={cn('mb-8', className)}>
       {backHref && (
@@ -20,7 +25,7 @@ export function PageHeader({ title, description, actions, backHref, className }:
           className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground transition-colors mb-4"
         >
           <ArrowLeftIcon className="w-4 h-4" />
-          Nazad
+          {t('back')}
         </Link>
       )}
       <div className="flex items-start justify-between gap-4">

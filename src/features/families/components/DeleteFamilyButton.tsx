@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useDeleteFamily } from '../hooks/useFamilies';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
@@ -16,6 +17,8 @@ export function DeleteFamilyButton({ familyId, familyName }: DeleteFamilyButtonP
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const deleteFamily = useDeleteFamily();
+  const t = useTranslations('deleteFamily');
+  const tCommon = useTranslations('common');
 
   async function handleDelete() {
     await deleteFamily.mutateAsync(Number(familyId));
@@ -26,30 +29,28 @@ export function DeleteFamilyButton({ familyId, familyName }: DeleteFamilyButtonP
   return (
     <>
       <Button variant="danger" onClick={() => setOpen(true)}>
-        Obriši porodicu
+        {t('button')}
       </Button>
 
       <Modal
         open={open}
         onClose={() => setOpen(false)}
-        title="Obriši porodicu"
+        title={t('title')}
       >
         <div className="space-y-4">
           <p className="text-sm text-muted">
-            Da li ste sigurni da želite da obrišete porodicu{' '}
-            <strong className="text-foreground">{familyName}</strong>?
-            Ova akcija je trajna i ne može se poništiti.
+            {t('confirm', { name: familyName })}
           </p>
           <div className="flex gap-3 justify-end">
             <Button variant="ghost" onClick={() => setOpen(false)}>
-              Otkaži
+              {tCommon('cancel')}
             </Button>
             <Button
               variant="danger"
               loading={deleteFamily.isPending}
               onClick={handleDelete}
             >
-              Obriši
+              {t('delete')}
             </Button>
           </div>
         </div>

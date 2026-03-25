@@ -3,10 +3,6 @@
 import { memo } from 'react';
 import { BaseEdge, EdgeLabelRenderer, getStraightPath, type EdgeProps } from '@xyflow/react';
 
-/**
- * Custom React Flow edge for union (partnership) relationships.
- * Renders a gold horizontal line with a heart icon at the midpoint.
- */
 export const UnionEdge = memo(function UnionEdge({
   id,
   sourceX,
@@ -15,7 +11,6 @@ export const UnionEdge = memo(function UnionEdge({
   targetY,
   style = {},
 }: EdgeProps) {
-  // Mid-Y for the label (average of source and target Y)
   const midY = (sourceY + targetY) / 2;
 
   const [edgePath, labelX] = getStraightPath({
@@ -49,7 +44,6 @@ export const UnionEdge = memo(function UnionEdge({
             className="w-6 h-6 rounded-full flex items-center justify-center shadow-sm"
             style={{ background: 'white', border: '2px solid #C8972B' }}
           >
-            {/* Heart icon */}
             <svg
               viewBox="0 0 24 24"
               className="w-3.5 h-3.5"

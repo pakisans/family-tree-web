@@ -1,121 +1,99 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { Playfair_Display, Inter } from 'next/font/google';
+import './globals.css';
+
+const playfair = Playfair_Display({
+  variable: '--font-playfair',
+  subsets: ['latin'],
+  display: 'swap',
+  weight: ['400', '700', '900'],
+});
+
+const inter = Inter({
+  variable: '--font-inter',
+  subsets: ['latin'],
+  display: 'swap',
+});
+
+const translations = {
+  sr: {
+    badge: 'Kritična greška',
+    title: 'Aplikacija nije mogla da se učita',
+    subtitle: 'Došlo je do neočekivane greške. Osvežite stranicu da biste nastavili.',
+    retry: 'Pokušaj ponovo',
+  },
+  en: {
+    badge: 'Critical error',
+    title: 'The application could not load',
+    subtitle: 'An unexpected error occurred. Refresh the page to continue.',
+    retry: 'Try again',
+  },
+};
 
 interface GlobalErrorProps {
   error: Error & { digest?: string };
   reset: () => void;
 }
 
-/**
- * Global error boundary — last resort.
- * Replaces the root layout, so must include <html> and <body>.
- * Only catches errors in the root layout itself.
- */
 export default function GlobalError({ error, reset }: GlobalErrorProps) {
+  const [locale] = useState<'sr' | 'en'>(() => {
+    if (typeof document === 'undefined') return 'sr';
+    const m = document.cookie.match(/(?:^|;\s*)NEXT_LOCALE=([^;]+)/);
+    return m?.[1] === 'en' ? 'en' : 'sr';
+  });
+
   useEffect(() => {
     console.error('[Global error]', error);
   }, [error]);
 
+  const t = translations[locale];
+
   return (
-    <html lang="sr">
-      <body
-        style={{
-          margin: 0,
-          fontFamily: 'system-ui, sans-serif',
-          background: '#f9f6f1',
-          color: '#1a1612',
-          display: 'flex',
-          minHeight: '100vh',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '1rem',
-        }}
-      >
-        <div style={{ textAlign: 'center', maxWidth: '480px' }}>
-          {/* Logo placeholder */}
-          <div
-            style={{
-              width: 64,
-              height: 64,
-              borderRadius: '50%',
-              background: '#6b4f2a1a',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              margin: '0 auto 2rem',
-            }}
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#6b4f2a"
-              strokeWidth={2}
-              width={32}
-              height={32}
-            >
-              <circle cx={12} cy={12} r={10} />
-              <line x1={12} y1={8} x2={12} y2={12} />
-              <line x1={12} y1={16} x2={12.01} y2={16} />
-            </svg>
-          </div>
+    <html lang={locale} className={`${playfair.variable} ${inter.variable}`}>
+      <body className="antialiased bg-background text-foreground font-sans">
+        <div className="flex min-h-screen items-center justify-center px-4">
+          <div className="flex flex-col items-center text-center max-w-lg">
+            <div className="w-16 h-16 rounded-full bg-rose/10 flex items-center justify-center mb-8">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                className="w-8 h-8 text-rose"
+              >
+                <circle cx={12} cy={12} r={10} />
+                <line x1={12} y1={8} x2={12} y2={12} />
+                <line x1={12} y1={16} x2={12.01} y2={16} />
+              </svg>
+            </div>
 
-          <p
-            style={{
-              fontSize: '0.7rem',
-              fontWeight: 700,
-              letterSpacing: '0.12em',
-              textTransform: 'uppercase',
-              color: '#c0392b',
-              marginBottom: '0.75rem',
-            }}
-          >
-            Kritična greška
-          </p>
-
-          <h1
-            style={{
-              fontSize: '1.5rem',
-              fontWeight: 700,
-              marginBottom: '1rem',
-              margin: '0 0 0.75rem',
-            }}
-          >
-            Aplikacija nije mogla da se učita
-          </h1>
-
-          <p style={{ color: '#7a6a5a', fontSize: '0.9rem', marginBottom: '2rem' }}>
-            Došlo je do kritične greške. Osvežite stranicu da biste nastavili.
-          </p>
-
-          {error.digest && (
-            <p
-              style={{
-                fontSize: '0.7rem',
-                fontFamily: 'monospace',
-                color: '#bbb',
-                marginBottom: '1.5rem',
-              }}
-            >
-              ID: {error.digest}
+            <p className="text-xs font-semibold uppercase tracking-widest text-rose mb-3">
+              {t.badge}
             </p>
-          )}
 
-          <button
-            onClick={reset}
-            style={{
-              padding: '0.625rem 1.5rem',
-              background: '#6b4f2a',
-              color: '#fff',
-              border: 'none',
-              borderRadius: '9999px',
-              fontSize: '0.875rem',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            Pokušaj ponovo
-          </button>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-foreground mb-4">
+              {t.title}
+            </h1>
+
+            <p className="text-muted text-sm sm:text-base mb-10">
+              {t.subtitle}
+            </p>
+
+            {error.digest && (
+              <p className="text-xs font-mono text-muted/50 mb-6">
+                ID: {error.digest}
+              </p>
+            )}
+
+            <button
+              onClick={reset}
+              className="px-6 py-2.5 text-sm font-semibold bg-primary text-white rounded-full hover:bg-primary-dark transition-colors shadow-sm cursor-pointer"
+            >
+              {t.retry}
+            </button>
+          </div>
         </div>
       </body>
     </html>

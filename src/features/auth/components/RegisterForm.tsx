@@ -3,6 +3,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import {
   registerSchema,
   type RegisterFormValues,
@@ -15,6 +16,7 @@ import { getErrorMessage } from '@/lib/errors/messages';
 
 export function RegisterForm() {
   const { mutate: register_, isPending, error } = useRegister();
+  const t = useTranslations('auth');
 
   const {
     register,
@@ -27,7 +29,7 @@ export function RegisterForm() {
   const onSubmit = ({ confirmPassword: _, ...data }: RegisterFormValues) =>
     register_(data);
 
-  const serverError = error ? getErrorMessage(error, 'Greška pri registraciji.') : null;
+  const serverError = error ? getErrorMessage(error) : null;
 
   return (
     <Card className="w-full max-w-md" padding="lg">
@@ -54,35 +56,35 @@ export function RegisterForm() {
             Rodoslov
           </p>
           <p className="text-[10px] text-muted tracking-widest uppercase">
-            Porodično Stablo
+            {t('familyTree')}
           </p>
         </div>
       </div>
 
       <h1 className="font-display text-2xl font-bold text-foreground mb-1">
-        Kreirajte nalog
+        {t('registerTitle')}
       </h1>
       <p className="text-sm text-muted mb-6">
-        Počnite sa čuvanjem vaše porodične istorije
+        {t('registerSubtitle')}
       </p>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <div className="grid grid-cols-2 gap-3">
           <Input
-            label="Ime"
+            label={t('firstName')}
             placeholder="Marko"
             error={errors.firstName?.message}
             {...register('firstName')}
           />
           <Input
-            label="Prezime"
+            label={t('lastName')}
             placeholder="Petrović"
             error={errors.lastName?.message}
             {...register('lastName')}
           />
         </div>
         <Input
-          label="Email adresa"
+          label={t('email')}
           type="email"
           autoComplete="email"
           placeholder="ime@primer.com"
@@ -90,16 +92,16 @@ export function RegisterForm() {
           {...register('email')}
         />
         <Input
-          label="Lozinka"
+          label={t('password')}
           type="password"
           autoComplete="new-password"
-          placeholder="Min. 8 karaktera"
+          placeholder={t('passwordPlaceholder')}
           error={errors.password?.message}
-          hint="Minimum 8 karaktera, jedno veliko slovo i jedan broj"
+          hint={t('passwordHint')}
           {...register('password')}
         />
         <Input
-          label="Potvrdite lozinku"
+          label={t('confirmPassword')}
           type="password"
           autoComplete="new-password"
           placeholder="••••••••"
@@ -108,25 +110,29 @@ export function RegisterForm() {
         />
 
         <Button type="submit" className="w-full" loading={isPending}>
-          Registruj se besplatno
+          {t('registerButton')}
         </Button>
       </form>
 
       <p className="mt-5 text-center text-sm text-muted">
-        Već imate nalog?{' '}
+        {t('haveAccount')}{' '}
         <Link
           href="/app/login"
           className="font-semibold text-primary hover:underline"
         >
-          Prijavite se
+          {t('loginLink')}
         </Link>
       </p>
-
-      {serverError && (
-        <div className="mt-4 px-4 py-3 bg-rose/8 border border-rose/20 rounded-xl text-sm text-rose">
-          {serverError}
-        </div>
-      )}
+      <div
+        className={`px-4 py-3 rounded-xl text-sm ${
+          serverError
+            ? 'bg-rose/8 border border-rose/20 text-rose'
+            : 'invisible min-h-[44px]'
+        }`}
+        aria-live="polite"
+      >
+        {serverError}
+      </div>
     </Card>
   );
 }

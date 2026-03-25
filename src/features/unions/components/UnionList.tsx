@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useUnions, useDeleteUnion } from '../hooks/useUnions';
 import { usePersons } from '@/features/persons/hooks/usePersons';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
-import { useFamily } from '@/features/families/hooks/useFamilies';
+import { useMyFamilyRole } from '@/features/collaborators/hooks/useCollaborators';
 import { canEditFamily } from '@/lib/permissions';
 import { Spinner } from '@/components/ui/Spinner';
 import { Button } from '@/components/ui/Button';
@@ -18,12 +19,14 @@ export function UnionList({ familyId }: UnionListProps) {
   const [showForm, setShowForm] = useState(false);
   const { user } = useCurrentUser();
   const numFamilyId = Number(familyId);
-  const { data: family } = useFamily(numFamilyId);
+  const myRole = useMyFamilyRole(numFamilyId);
   const { data: unions, isLoading } = useUnions(numFamilyId);
   const { data: persons } = usePersons(numFamilyId);
   const deleteUnion = useDeleteUnion(numFamilyId);
+  const t = useTranslations('unions');
+  const tCommon = useTranslations('common');
 
-  const canEdit = canEditFamily(user, family?.userAccess ?? null);
+  const canEdit = canEditFamily(user, myRole);
   const personMap = new Map(
     persons?.items?.map((p) => [p.id, `${p.firstName} ${p.lastName ?? ''}`]) ??
       [],
@@ -40,14 +43,14 @@ export function UnionList({ familyId }: UnionListProps) {
     <div className="space-y-5">
       <div className="flex items-center justify-between">
         <h2 className="font-display text-xl font-bold text-foreground">
-          Partnerstva{' '}
+          {tCommon('unions')}{' '}
           <span className="text-muted font-normal text-base ml-1">
             ({unions?.totalCount ?? 0})
           </span>
         </h2>
         {canEdit && (
           <Button size="sm" onClick={() => setShowForm(true)}>
-            Dodaj partnerstvo
+            {t('addButton')}
           </Button>
         )}
       </div>
@@ -64,7 +67,7 @@ export function UnionList({ familyId }: UnionListProps) {
 
       {!unions?.items.length ? (
         <div className="bg-card rounded-2xl border border-border p-12 text-center">
-          <p className="text-muted text-sm">Nema partnerstava.</p>
+          <p className="text-muted text-sm">{t('noItems')}</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -94,7 +97,7 @@ export function UnionList({ familyId }: UnionListProps) {
                   onClick={() => deleteUnion.mutate(union.id)}
                   className="text-rose hover:text-rose"
                 >
-                  Obriši
+                  {tCommon('delete')}
                 </Button>
               )}
             </div>

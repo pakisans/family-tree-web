@@ -2,8 +2,8 @@
 
 import { useState, useMemo } from 'react';
 import { Link } from '@/i18n/navigation';
-import type { FamilySummaryDto } from '@/types/family.types';
-import { MapPinIcon, PersonIcon, UsersIcon, SearchIcon } from '@/components/icons';
+import type { FamilyDto } from '@/types/family.types';
+import { MapPinIcon, UsersIcon, SearchIcon } from '@/components/icons';
 
 interface Labels {
   search: string;
@@ -20,13 +20,16 @@ interface Labels {
 }
 
 interface FamiliesClientViewProps {
-  families: FamilySummaryDto[];
+  families: FamilyDto[];
   labels: Labels;
 }
 
 type Filter = 'all' | 'withTree';
 
-export function FamiliesClientView({ families, labels }: FamiliesClientViewProps) {
+export function FamiliesClientView({
+  families,
+  labels,
+}: FamiliesClientViewProps) {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
 
@@ -38,7 +41,8 @@ export function FamiliesClientView({ families, labels }: FamiliesClientViewProps
         f.name.toLowerCase().includes(term) ||
         (f.originPlace?.toLowerCase().includes(term) ?? false) ||
         (f.description?.toLowerCase().includes(term) ?? false);
-      const matchesFilter = filter === 'all' || (filter === 'withTree' && f.allowPublicTree);
+      const matchesFilter =
+        filter === 'all' || (filter === 'withTree' && f.allowPublicTree);
       return matchesSearch && matchesFilter;
     });
   }, [families, search, filter]);
@@ -49,7 +53,9 @@ export function FamiliesClientView({ families, labels }: FamiliesClientViewProps
         <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-5">
           <UsersIcon className="w-7 h-7 text-primary" />
         </div>
-        <h2 className="font-display text-2xl font-bold text-foreground mb-2">{labels.noFamilies}</h2>
+        <h2 className="font-display text-2xl font-bold text-foreground mb-2">
+          {labels.noFamilies}
+        </h2>
         <p className="text-muted">{labels.noFamiliesDesc}</p>
       </div>
     );
@@ -57,7 +63,6 @@ export function FamiliesClientView({ families, labels }: FamiliesClientViewProps
 
   return (
     <div className="max-w-7xl 2xl:max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 2xl:px-12 py-10">
-      {/* Search + filter bar */}
       <div className="flex flex-col sm:flex-row gap-3 mb-8">
         <div className="relative flex-1">
           <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted pointer-events-none" />
@@ -76,7 +81,9 @@ export function FamiliesClientView({ families, labels }: FamiliesClientViewProps
             className={`cursor-pointer px-4 py-2.5 transition-colors ${filter === 'all' ? 'bg-primary text-white' : 'text-muted hover:text-foreground'}`}
           >
             {labels.filterAll}
-            <span className="ml-1.5 text-xs opacity-70">({families.length})</span>
+            <span className="ml-1.5 text-xs opacity-70">
+              ({families.length})
+            </span>
           </button>
           <button
             onClick={() => setFilter('withTree')}
@@ -90,13 +97,14 @@ export function FamiliesClientView({ families, labels }: FamiliesClientViewProps
         </div>
       </div>
 
-      {/* Results */}
       {filtered.length === 0 ? (
         <div className="text-center py-20">
           <div className="w-14 h-14 rounded-full bg-muted/10 flex items-center justify-center mx-auto mb-4">
             <SearchIcon className="w-6 h-6 text-muted" />
           </div>
-          <h2 className="font-display text-xl font-bold text-foreground mb-1">{labels.noResults}</h2>
+          <h2 className="font-display text-xl font-bold text-foreground mb-1">
+            {labels.noResults}
+          </h2>
           <p className="text-muted text-sm">{labels.noResultsDesc}</p>
         </div>
       ) : (
@@ -115,13 +123,12 @@ export function FamiliesClientView({ families, labels }: FamiliesClientViewProps
   );
 }
 
-function FamilyCard({ family, labels }: { family: FamilySummaryDto; labels: Labels }) {
+function FamilyCard({ family, labels }: { family: FamilyDto; labels: Labels }) {
   return (
     <article className="bg-card rounded-2xl border border-border hover:border-primary/25 hover:shadow-xl transition-all duration-300 overflow-hidden group flex flex-col">
       <div className="h-1.5 bg-linear-to-r from-primary to-primary-light" />
 
       <div className="p-6 flex flex-col flex-1">
-        {/* Name + badge */}
         <div className="flex items-start justify-between gap-3 mb-3">
           <h2 className="font-display text-xl font-bold text-foreground group-hover:text-primary transition-colors leading-tight">
             {family.name}
@@ -131,7 +138,6 @@ function FamilyCard({ family, labels }: { family: FamilySummaryDto; labels: Labe
           </span>
         </div>
 
-        {/* Meta */}
         <div className="flex flex-wrap items-center gap-3 text-xs text-muted mb-4">
           {family.originPlace && (
             <span className="flex items-center gap-1">
@@ -139,30 +145,30 @@ function FamilyCard({ family, labels }: { family: FamilySummaryDto; labels: Labe
               {family.originPlace}
             </span>
           )}
-          <span className="flex items-center gap-1">
-            <PersonIcon className="w-3.5 h-3.5 shrink-0" />
-            {family.memberCount ?? 0} {labels.members}
-          </span>
         </div>
 
-        {/* Description */}
         {family.description && (
           <p className="text-sm text-muted leading-relaxed line-clamp-2 flex-1 mb-5">
             {family.description}
           </p>
         )}
 
-        {/* Actions */}
         <div className="flex items-center gap-2 pt-4 border-t border-border mt-auto">
           <Link
-            href={{ pathname: '/families/[slug]', params: { slug: family.slug } }}
+            href={{
+              pathname: '/families/[slug]',
+              params: { slug: family.slug },
+            }}
             className="flex-1 text-center px-4 py-2 text-sm font-semibold text-primary border-2 border-primary rounded-full hover:bg-primary hover:text-white transition-all duration-200"
           >
             {labels.viewMembers}
           </Link>
           {family.allowPublicTree && (
             <Link
-              href={{ pathname: '/families/[slug]/tree', params: { slug: family.slug } }}
+              href={{
+                pathname: '/families/[slug]/tree',
+                params: { slug: family.slug },
+              }}
               className="flex-1 text-center px-4 py-2 text-sm font-semibold bg-primary text-white rounded-full hover:bg-primary-dark transition-all duration-200"
             >
               {labels.viewTree}

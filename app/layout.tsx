@@ -1,8 +1,3 @@
-/**
- * Root layout — providers only.
- * No navigation here. Each route group has its own layout.
- */
-
 import type { Metadata } from 'next';
 import { Playfair_Display, Inter } from 'next/font/google';
 import { Toaster } from 'sonner';

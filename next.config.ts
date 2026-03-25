@@ -5,7 +5,6 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 const nextConfig: NextConfig = {
   experimental: {
-    // Required for server actions in next 16
     serverActions: {
       allowedOrigins: ['localhost:3000'],
     },

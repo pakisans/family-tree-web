@@ -1,13 +1,8 @@
-/**
- * Public families listing — Server Component shell.
- * Fetches all public families server-side (ISR), passes to client for search/filter.
- */
-
 import { getTranslations } from 'next-intl/server';
 import { buildFamiliesMetadata } from '@/lib/seo/metadata';
 import { buildBreadcrumbJsonLd, jsonLdScript } from '@/lib/seo/structured-data';
 import { serverFetch } from '@/lib/api/serverFetch';
-import type { FamilySummaryDto } from '@/types/family.types';
+import type { FamilyDto } from '@/types/family.types';
 import type { FilterList } from '@/types/api.types';
 import type { Locale } from '@/i18n/routing';
 import { FamiliesClientView } from './FamiliesClientView';
@@ -24,9 +19,9 @@ export async function generateMetadata({
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://rodoslov.rs';
 const BACKEND_URL = process.env.BACKEND_URL ?? 'http://localhost:5000';
 
-async function getPublicFamilies(): Promise<FamilySummaryDto[]> {
+async function getPublicFamilies(): Promise<FamilyDto[]> {
   try {
-    const data = await serverFetch<FilterList<FamilySummaryDto>>(
+    const data = await serverFetch<FilterList<FamilyDto>>(
       `${BACKEND_URL}/api/public/families`,
       { revalidate: 300 },
     );

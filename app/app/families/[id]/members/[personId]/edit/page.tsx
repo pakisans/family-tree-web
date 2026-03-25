@@ -1,13 +1,14 @@
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { usePerson } from '@/features/persons/hooks/usePersons';
 import { PersonForm } from '@/features/persons/components/PersonForm';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { APP_ROUTES } from '@/constants/routes';
 import { Spinner } from '@/components/ui/Spinner';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
-import { useFamily } from '@/features/families/hooks/useFamilies';
+import { useMyFamilyRole } from '@/features/collaborators/hooks/useCollaborators';
 import { canEditFamily } from '@/lib/permissions';
 
 export default function EditMemberPage() {
@@ -16,14 +17,15 @@ export default function EditMemberPage() {
   const personIdNum = Number(personId);
 
   const { user } = useCurrentUser();
-  const { data: family } = useFamily(familyId);
+  const myRole = useMyFamilyRole(familyId);
   const { data: person, isLoading } = usePerson(familyId, personIdNum);
   const router = useRouter();
+  const t = useTranslations('members');
 
   if (isLoading) return <div className="flex justify-center py-12"><Spinner /></div>;
   if (!person) return null;
 
-  if (!canEditFamily(user, family?.userAccess ?? null)) {
+  if (!canEditFamily(user, myRole)) {
     router.replace(APP_ROUTES.familyMember(id, personId));
     return null;
   }
@@ -31,7 +33,7 @@ export default function EditMemberPage() {
   return (
     <div className="max-w-2xl">
       <PageHeader
-        title={`Izmeni: ${person.firstName} ${person.lastName ?? ''}`}
+        title={t('editTitle', { name: `${person.firstName} ${person.lastName ?? ''}` })}
         backHref={APP_ROUTES.familyMember(id, personId)}
       />
       <div className="bg-card rounded-2xl border border-border p-8">
